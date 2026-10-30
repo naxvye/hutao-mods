@@ -1,0 +1,113 @@
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
+using HuTao.Characters;
+using HuTao.Powers;
+using STS2RitsuLib.Interop.AutoRegistration;
+using STS2RitsuLib.Scaffolding.Content;
+
+namespace HuTao.Cards;
+
+/// <summary>
+/// 蝶引来生：失去 10% 当前生命（至少 1 点），进入蝶引状态（4 回合，升级 5 回合）。
+/// 攻击力获取（均为最大生命值的百分比，随当前生命插值）：
+/// - 未升级：最大生命值的 7%（向下取整）。
+/// - 升级后：最大生命值的 7%~14%，满血 7%，血量越低越高（向下取整），并附加固有关键词。
+/// 蝶引在玩家回合结束时自然到期才清除全部攻击力；战斗中重复打出仅刷新蝶引，
+/// 且蝶引自身的攻击力份额以新快照替换（不叠加），其他来源的攻击力保留。
+/// </summary>
+[RegisterCard(typeof(HuTaoCardPool))]
+[RegisterCharacterStarterCard(typeof(HuTaoCharacter), 1)]
+public sealed class DieYinLaiSheng : ModCardTemplate
+{
+    private const int BaseEnergyCost = 1;
+
+    private const decimal BaseAtkRatio = 0.07m;
+    private const decimal UpgradedAtkRatio = 0.14m;
+
+    private const decimal DieYinDuration = 4m;
+    private const decimal UpgradeDurationBonus = 1m;
+
+    public DieYinLaiSheng() : base(BaseEnergyCost, CardType.Skill, CardRarity.Basic, TargetType.Self, true)
+    {
+    }
+
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new DynamicVar("Duration", DieYinDuration)
+    ];
+
+    public override CardAssetProfile AssetProfile => new(
+        PortraitPath: $"{Entry.ResPath}/images/cards/{GetType().Name}.png");
+
+    /// <summary>按升级状态与玩家血量计算本次蝶引获得的攻击力（最大生命值百分比口径）。</summary>
+    internal static int ComputeAtkGain(CardModel card)
+    {
+        Creature? creature = card.Owner?.Creature;
+        if (creature == null || creature.MaxHp <= 0)
+        {
+            return (int)Math.Floor(UpgradedAtkRatio * 100m);
+        }
+        if (card.CurrentUpgradeLevel > 0)
+        {
+            decimal lostRatio = 1m - (decimal)creature.CurrentHp / creature.MaxHp;
+            decimal ratio = BaseAtkRatio + (UpgradedAtkRatio - BaseAtkRatio) * lostRatio;
+            return (int)Math.Floor(creature.MaxHp * ratio);
+        }
+        return (int)Math.Floor(creature.MaxHp * BaseAtkRatio);
+    }
+
+    protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
+    {
+        var creature = Owner.Creature;
+
+        // 重复施放 = 刷新：置 SuppressAtkClearOnRemoval 使旧蝶引移除时保留攻击力；
+        // 蝶引自身的攻击力份额以本次快照替换（不叠加），其他来源（焚身步法等）不受影响。
+        DieYinPower? existing = creature.GetPower<DieYinPower>();
+        decimal oldShare = existing?.GrantedAtk ?? 0m;
+        if (existing != null)
+        {
+            existing.SuppressAtkClearOnRemoval = true;
+            await PowerCmd.Remove(existing);
+        }
+
+        // 失去 10% 当前生命（向下取整，至少 1 点）。
+        int hpLoss = Math.Max(1, (int)Math.Floor(creature.CurrentHp * 0.1m));
+        await HuTaoCmd.LoseHpFromCard(choiceContext, Owner, hpLoss, this, cardPlay);
+
+        // 攻击力快照：未升级=最大生命 7%；升级后=最大生命 7%~14% 随当前生命插值（满血 7%）。
+        int atkGain = ComputeAtkGain(this);
+
+        DieYinPower? dieYin = await PowerCmd.Apply<DieYinPower>(choiceContext, creature, DynamicVars["Duration"].BaseValue, null, cardPlay.Card);
+        if (dieYin != null)
+        {
+            dieYin.GrantedAtk = atkGain;
+        }
+
+        // 攻击力份额替换：增减差值（ModifyAmount 支持负 offset）。
+        decimal delta = atkGain - oldShare;
+        HuTaoAtkPower? atkPower = creature.GetPower<HuTaoAtkPower>();
+        if (atkPower != null)
+        {
+            if (delta != 0m)
+            {
+                await PowerCmd.ModifyAmount(choiceContext, atkPower, delta, null, cardPlay.Card);
+            }
+        }
+        else if (delta > 0m)
+        {
+            await PowerCmd.Apply<HuTaoAtkPower>(choiceContext, creature, delta, null, cardPlay.Card);
+        }
+    }
+
+    protected override void OnUpgrade()
+    {
+        // 升级附加固有：战斗开始时必在手牌（官方 Aggression/Arsenal 同款）。
+        AddKeyword(CardKeyword.Innate);
+        // 蝶引持续时间 4→5 回合。
+        DynamicVars["Duration"].UpgradeValueBy(UpgradeDurationBonus);
+    }
+}

@@ -1,0 +1,18 @@
+# 用户资产
+mod-work/资产/
+
+# 游戏本体与可重新下载的工具
+/Slay the Spire 2.zip
+/Slay the Spire 2/
+/Godot/
+/Gdre/
+
+# Godot 导入缓存（可重新生成）
+.godot/
+
+# 反编译出的游戏资源（体积过大，可由游戏包重新提取）
+mod-work/Slay the Spire 2/images/
+mod-work/Slay the Spire 2/banks/
+mod-work/Slay the Spire 2/fonts/
+mod-work/Slay the Spire 2/animations/
+mod-work/Slay the Spire 2/addons/fmod/

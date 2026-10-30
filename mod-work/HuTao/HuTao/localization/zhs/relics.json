@@ -1,0 +1,5 @@
+{
+  "HU_TAO_RELIC_HU_TAO_RELIC.title": "护法幽灵",
+  "HU_TAO_RELIC_HU_TAO_RELIC.description": "战斗开始时召唤灵体幽幽。打出卡牌导致角色扣血时会回复幽幽一定生命值（每回合一次）。\n灵体：幽幽没有生命值时为灵体，每回合开始时额外抽 1 张牌。\n实体：幽幽有生命值时为实体，每回合开始时提升幽幽 1 点生命上限。",
+  "HU_TAO_RELIC_HU_TAO_RELIC.flavor": "「魉来护法，蝶引往生。」"
+}

@@ -1,0 +1,10 @@
+{
+  "HU_TAO_ELEMENTAL_ENERGY.title": "元素能量",
+  "HU_TAO_ELEMENTAL_ENERGY.description": "胡桃的独立战斗资源。每打出 5 张攻击牌或每击杀一个敌人时获得 1 点，上限 2 点，战斗开始时为 1 点。攻击进度可查看遗物【护法幽灵】的角标计数。",
+  "HU_TAO_KEYWORD_ATK.title": "攻击力",
+  "HU_TAO_KEYWORD_ATK.description": "胡桃的专属战斗属性，当前数值显示于胡桃的状态栏。部分卡牌的伤害会附加相当于攻击力一定百分比的额外伤害。",
+  "HU_TAO_KEYWORD_XUE_MEI.title": "血梅香",
+  "HU_TAO_KEYWORD_XUE_MEI.description": "目标回合开始时，受到 层数×2 点不可格挡伤害，随后消耗 1 层。",
+  "HU_TAO_KEYWORD_DIE_YIN.title": "蝶引",
+  "HU_TAO_KEYWORD_DIE_YIN.description": "胡桃的特殊状态。期间获得攻击力，攻击附加火属性；若蝶引于回合结束时到期将清除攻击力。"
+}

@@ -1,0 +1,13 @@
+{
+  "HU_TAO_POWER_DIE_YIN_POWER.title": "蝶引",
+  "HU_TAO_POWER_DIE_YIN_POWER.description": "基于最大生命值获得攻击力，攻击附加火属性，持续 {Amount} 回合。回合结束时若蝶引状态结束则清除攻击力。",
+  "HU_TAO_POWER_XUE_MEI_XIANG_POWER.title": "血梅香",
+  "HU_TAO_POWER_XUE_MEI_XIANG_POWER.description": "回合开始时受到基于层数的伤害，随后消耗 1 层。",
+  "HU_TAO_POWER_XUE_MEI_XIANG_POWER.smartDescription": "回合开始时受到 {TotalDamage} 点伤害，随后消耗 1 层。",
+  "HU_TAO_POWER_HU_TAO_ATK_POWER.title": "攻击力",
+  "HU_TAO_POWER_HU_TAO_ATK_POWER.description": "胡桃的专属战斗属性。部分卡牌的效果会引用攻击力数值。",
+  "YOU_YOU_GUARD_POWER.title": "幽幽守护",
+  "YOU_YOU_GUARD_POWER.description": "敌人攻击你时：若你有格挡，先由格挡吸收，超出部分由幽幽承担。",
+  "HU_TAO_POWER_REBIRTH_POWER.title": "转世",
+  "HU_TAO_POWER_REBIRTH_POWER.description": "每回合首次造成伤害时，额外获得等量格挡。"
+}

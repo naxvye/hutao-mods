@@ -1,0 +1,18 @@
+{
+  "id": "HuTao",
+  "name": "胡桃 HuTao",
+  "pck_name": "HuTao",
+  "author": "HuTaoMod",
+  "description": "胡桃角色模组（基于 RitsuLib 的最小可用原型）。",
+  "version": "0.0.1",
+  "has_pck": true,
+  "has_dll": true,
+  "affects_gameplay": true,
+  "min_game_version": "0.110.0",
+  "dependencies": [
+    {
+      "id": "STS2-RitsuLib",
+      "version": "0.6.9"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "HU_TAO_POWER_DIE_YIN_POWER.title": "Butterfly Guide",
+  "HU_TAO_POWER_DIE_YIN_POWER.description": "Gain Attack Power based on max HP, and attacks gain Fire enchant. Lasts {Amount} turns. At the end of the turn, when Butterfly Guide expires, all Attack Power is cleared.",
+  "HU_TAO_POWER_XUE_MEI_XIANG_POWER.title": "Blood Blossom",
+  "HU_TAO_POWER_XUE_MEI_XIANG_POWER.description": "At the start of its turn, takes damage based on its stacks, then loses 1 stack.",
+  "HU_TAO_POWER_XUE_MEI_XIANG_POWER.smartDescription": "At the start of its turn, take {TotalDamage} damage, then lose 1 stack.",
+  "HU_TAO_POWER_HU_TAO_ATK_POWER.title": "Attack Power",
+  "HU_TAO_POWER_HU_TAO_ATK_POWER.description": "HuTao's unique combat attribute. Some cards reference Attack Power in their effects.",
+  "YOU_YOU_GUARD_POWER.title": "YouYou's Guard",
+  "YOU_YOU_GUARD_POWER.description": "When enemies attack you: if you have Block, Block absorbs first and the excess is taken by YouYou.",
+  "HU_TAO_POWER_REBIRTH_POWER.title": "Rebirth",
+  "HU_TAO_POWER_REBIRTH_POWER.description": "The first time you deal damage each turn, gain Block equal to that damage."
+}
