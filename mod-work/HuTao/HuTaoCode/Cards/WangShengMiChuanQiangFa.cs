@@ -66,7 +66,7 @@ public sealed class WangShengMiChuanQiangFa : ModCardTemplate
     {
         ArgumentNullException.ThrowIfNull(cardPlay.Target, "cardPlay.Target");
 
-        await DamageCmd.Attack(BaseDamage)
+        await DamageCmd.Attack((int)DynamicVars.Damage.BaseValue)
             .FromCard(this, cardPlay)
             .Targeting(cardPlay.Target)
             .WithHitFx("vfx/vfx_attack_blunt")

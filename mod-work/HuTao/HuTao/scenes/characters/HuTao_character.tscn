@@ -1,15 +1,15 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://HuTaoCode/Animation/FrameAnimController.cs" id="1_anim"]
+[ext_resource type="Texture2D" path="res://HuTao/images/characters/HuTao_character_select.png" id="1_character"]
 
 [node name="HuTaoCharacter" type="Node2D"]
 
 [node name="Visuals" type="AnimatedSprite2D" parent="."]
 unique_name_in_owner = true
 position = Vector2(0, 0)
-scale = Vector2(1, 1)
-offset = Vector2(-156, -156)
-script = ExtResource("1_anim")
+scale = Vector2(0.74, 0.74)
+offset = Vector2(-115, -216)
+texture = ExtResource("1_character")
 
 [node name="Bounds" type="Control" parent="."]
 unique_name_in_owner = true

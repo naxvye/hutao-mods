@@ -36,7 +36,7 @@ public sealed class HuoShiHuiXuan : ModCardTemplate
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await DamageCmd.Attack(BaseDamage)
+        await DamageCmd.Attack((int)DynamicVars.Damage.BaseValue)
             .FromCard(this, cardPlay)
             .WithHitCount((int)DynamicVars["HitCount"].BaseValue)
             .WithHitFx("vfx/vfx_attack_blunt")

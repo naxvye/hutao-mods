@@ -62,7 +62,7 @@ public sealed class DieYanLieXi : ModCardTemplate
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await DamageCmd.Attack(BaseDamage)
+        await DamageCmd.Attack((int)DynamicVars.Damage.BaseValue)
             .FromCard(this, cardPlay)
             .WithHitFx("vfx/vfx_attack_blunt")
             .TargetingAllOpponents(Owner.Creature.CombatState!)

@@ -1,8 +1,8 @@
 {
-  "NEOW.talk.HU_TAO_CHARACTER_HU_TAO_CHARACTER.0-0.char": "I am ready.",
+  "NEOW.talk.HU_TAO_CHARACTER_HU_TAO_CHARACTER.0-0.char": "HuTao is always ready to go!",
   "NEOW.talk.HU_TAO_CHARACTER_HU_TAO_CHARACTER.0-0.next": "Continue",
-  "NEOW.talk.HU_TAO_CHARACTER_HU_TAO_CHARACTER.0-1.ancient": "[sine]Go... build your character from this template...[/sine]",
-  "DARV.talk.HU_TAO_CHARACTER_HU_TAO_CHARACTER.0-0.char": "This place is still empty.",
+  "NEOW.talk.HU_TAO_CHARACTER_HU_TAO_CHARACTER.0-1.ancient": "[sine]Go now... let the fire butterflies... light your path...[/sine]",
+  "DARV.talk.HU_TAO_CHARACTER_HU_TAO_CHARACTER.0-0.char": "Plenty of room here — just how I like it.",
   "DARV.talk.HU_TAO_CHARACTER_HU_TAO_CHARACTER.0-0.next": "Continue",
   "DARV.talk.HU_TAO_CHARACTER_HU_TAO_CHARACTER.0-1.ancient": "Empty is useful! Take something and fill it in!"
 }

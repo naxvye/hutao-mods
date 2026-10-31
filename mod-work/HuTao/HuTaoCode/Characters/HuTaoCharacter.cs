@@ -19,6 +19,7 @@ public sealed class HuTaoCharacter : ModCharacterTemplate<HuTaoCardPool, HuTaoRe
     private const string MerchantScenePath = $"{SceneRoot}/HuTao_merchant.tscn";
     private const string RestSiteScenePath = $"{SceneRoot}/HuTao_rest_site.tscn";
     private const string CharacterSelectBgScenePath = $"{SceneRoot}/HuTao_character_select_bg.tscn";
+    private const string IconScenePath = $"{SceneRoot}/HuTao_character_icon.tscn";
 
     // 角色名称颜色。
     public override Color NameColor => ThemeColor;
@@ -49,6 +50,8 @@ public sealed class HuTaoCharacter : ModCharacterTemplate<HuTaoCardPool, HuTaoRe
         Ui: new CharacterUiAssetSet(
             // 人物头像路径。
             IconTexturePath: $"{ImageRoot}/HuTao_character_icon.png",
+            // 人物顶栏头像图标场景（血条旁方框，官方按场景实例化节点）。
+            IconPath: IconScenePath,
             // 人物头像轮廓。
             IconOutlineTexturePath: $"{ImageRoot}/HuTao_character_icon_outline.png",
             // 人物选择背景。
@@ -56,9 +59,8 @@ public sealed class HuTaoCharacter : ModCharacterTemplate<HuTaoCardPool, HuTaoRe
             // 人物选择图标。
             CharacterSelectIconPath: $"{ImageRoot}/HuTao_character_select.png",
             // 人物选择图标-锁定状态。
-            CharacterSelectLockedIconPath: $"{ImageRoot}/HuTao_character_select_locked.png",
-            // 地图上的角色标记图标、表情轮盘上的角色头像。
-            MapMarkerPath: $"{ImageRoot}/HuTao_map_marker.png"));
+            CharacterSelectLockedIconPath: $"{ImageRoot}/HuTao_character_select_locked.png"));
+            // 地图标记与表情轮盘头像：不指定，回退官方默认红指针。
 
     // 某个字段没写时，RitsuLib 会从占位角色配置里补齐。
     public override string? PlaceholderCharacterId => "ironclad";
@@ -70,10 +72,56 @@ public sealed class HuTaoCharacter : ModCharacterTemplate<HuTaoCardPool, HuTaoRe
 
     // 让 RitsuLib 把普通 Godot 场景转换成游戏需要的 NCreatureVisuals。
     // 自动转换人物场景，让你不需要手动挂脚本。复制即可。
+    // 注意：场景内不能引用 C# script（mod dll 不走 Godot 导出脚本映射，
+    // ext_resource 指向 .cs 会导致整个场景实例化失败、回退官方模板视觉）。
+    // 动画节点在这里以纯代码注入。
     protected override NCreatureVisuals? TryCreateCreatureVisuals()
     {
-        return RitsuGodotNodeFactories.CreateFromScenePath<NCreatureVisuals>(
+        NCreatureVisuals? visuals = RitsuGodotNodeFactories.CreateFromScenePath<NCreatureVisuals>(
             CharacterScenePath);
+        if (visuals == null)
+        {
+            return null;
+        }
+        Node? placeholder = FindNode(visuals, "Visuals");
+        if (placeholder != null)
+        {
+            Vector2 offset = placeholder switch
+            {
+                Sprite2D s => s.Offset,
+                AnimatedSprite2D a => a.Offset,
+                _ => Vector2.Zero,
+            };
+            var controller = new FrameAnimController
+            {
+                Name = "Visuals",
+                Position = ((Node2D)placeholder).Position,
+                Scale = ((Node2D)placeholder).Scale,
+                Offset = offset,
+            };
+            Node? parent = placeholder.GetParent();
+            parent.AddChild(controller);
+            parent.MoveChild(controller, placeholder.GetIndex());
+            placeholder.QueueFree();
+        }
+        return visuals;
+    }
+
+    private static Node? FindNode(Node root, string name)
+    {
+        if (root.Name == name)
+        {
+            return root;
+        }
+        foreach (Node child in root.GetChildren())
+        {
+            Node? found = FindNode(child, name);
+            if (found != null)
+            {
+                return found;
+            }
+        }
+        return null;
     }
 
     // 攻击建筑师的攻击特效列表。

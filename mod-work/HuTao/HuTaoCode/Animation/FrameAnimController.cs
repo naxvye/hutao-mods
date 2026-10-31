@@ -16,6 +16,7 @@ public partial class FrameAnimController : AnimatedSprite2D
 {
     private const string AnimResBase = "res://HuTao/images/characters/anim";
     private const float TargetFps = 12.0f;
+    private const int MaxFramesPerAnim = 64;
 
     private static readonly Dictionary<string, string> TriggerToAnim = new()
     {
@@ -27,14 +28,14 @@ public partial class FrameAnimController : AnimatedSprite2D
         ["Dead"] = "die",
     };
 
-    private static readonly (string Name, bool Loop)[] AnimDefinitions =
+    private static readonly (string Name, bool Loop, float Fps)[] AnimDefinitions =
     {
-        ("idle_loop", true),
-        ("attack", false),
-        ("hurt", false),
-        ("die", false),
-        ("cast", false),
-        ("relaxed_loop", true),
+        ("idle_loop", true, 5f),      // 16帧≈3.2s/循环，接近源视频呼吸节奏
+        ("attack", false, 8f),        // 突刺干脆
+        ("hurt", false, 10f),         // 受击快速反应
+        ("die", false, 4f),           // 缓缓倒下
+        ("cast", false, 8f),
+        ("relaxed_loop", true, 5f),
     };
 
     public override void _Ready()
@@ -79,13 +80,14 @@ public partial class FrameAnimController : AnimatedSprite2D
 
         Texture2D? placeholder = GD.Load<Texture2D>("res://HuTao/images/characters/HuTao_character_select.png");
 
-        foreach ((string name, bool loop) in AnimDefinitions)
+        foreach ((string name, bool loop, float fps) in AnimDefinitions)
         {
             frames.AddAnimation(name);
             frames.SetAnimationLoop(name, loop);
-            frames.SetAnimationSpeed(name, TargetFps);
+            frames.SetAnimationSpeed(name, fps);
 
             List<string> framePaths = ScanFramePaths(name);
+            GD.Print($"[HuTao] anim '{name}': {framePaths.Count} frame(s) found");
             if (framePaths.Count == 0)
             {
                 if (placeholder != null)
@@ -110,27 +112,18 @@ public partial class FrameAnimController : AnimatedSprite2D
     {
         var result = new List<string>();
         string dirPath = $"{AnimResBase}/{animName}";
-        if (!DirAccess.DirExistsAbsolute(dirPath))
+        // 注意：DirAccess 目录列举在导出 PCK 中不可靠（res:// 打包后列不出文件），
+        // 必须用 ResourceLoader.Exists 逐帧探测——它走 remap 缓存，与场景加载 PNG 同机制。
+        // 帧文件要求按 frame_00.png、frame_01.png… 连续命名，遇到第一个缺失即停止。
+        for (int i = 0; i < MaxFramesPerAnim; i++)
         {
-            return result;
-        }
-        using DirAccess dir = DirAccess.Open(dirPath);
-        if (dir == null)
-        {
-            return result;
-        }
-        dir.ListDirBegin();
-        string fileName = dir.GetNext();
-        while (!string.IsNullOrEmpty(fileName))
-        {
-            if (!dir.CurrentIsDir() && fileName.EndsWith(".png"))
+            string path = $"{dirPath}/frame_{i:00}.png";
+            if (!ResourceLoader.Exists(path, nameof(Texture2D)))
             {
-                result.Add($"{dirPath}/{fileName}");
+                break;
             }
-            fileName = dir.GetNext();
+            result.Add(path);
         }
-        dir.ListDirEnd();
-        result.Sort(StringComparer.Ordinal);
         return result;
     }
 }

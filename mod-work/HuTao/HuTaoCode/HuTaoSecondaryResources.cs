@@ -1,4 +1,5 @@
 using Godot;
+using HuTao.Combat;
 using HuTao.Characters;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Nodes.Combat;
@@ -45,24 +46,31 @@ public static class HuTaoSecondaryResources
         registry.AlwaysShowInCombatUiForCharacter<HuTaoCharacter>(ElementalEnergy.Id, 0);
 
         // 在游戏原生能量计数器容器（NCombatUi.%EnergyCounterContainer）旁挂一个
-        // NSecondaryResourceCounter，绑定当前玩家并自动刷新；找不到容器时挂到 NCombatUi 根节点。
+        // 三状态指示器（无/1/2 点元素能量各一张图，不显示数字）。
         // 整体向右偏移 120px，避免与原生能量球重叠。
         const float uiHorizontalOffset = 120f;
-        registry.RegisterCombatUi<NSecondaryResourceCounter>(
+        registry.RegisterCombatUi<ElementalEnergyStateView>(
             "elemental_energy_counter",
             factory: _ =>
             {
-                NSecondaryResourceCounter counter = NSecondaryResourceCounter.Create(ElementalEnergy, SecondaryResourceCounterStyle.Default);
-                counter.AutoRefresh = true;
-                counter.Position = new Vector2(uiHorizontalOffset, 0f);
-                return counter;
+                ElementalEnergyStateView view = new()
+                {
+                    Position = new Vector2(uiHorizontalOffset, 0f),
+                };
+                return view;
             },
             update: ctx =>
             {
                 Player? player = ctx.Player;
-                ctx.Node.Bind(player, autoRefresh: true);
-                ctx.Node.Refresh(player);
-                ctx.Node.Visible = player?.Character is HuTaoCharacter;
+                bool isHuTao = player?.Character is HuTaoCharacter;
+                ctx.Node.Visible = isHuTao;
+                if (!isHuTao || player == null)
+                {
+                    return;
+                }
+
+                SecondaryResourceState state = SecondaryResourceStateStore.Get(player);
+                ctx.Node.ShowState(state.Get(ElementalEnergy.Id));
                 ctx.Node.Position = new Vector2(uiHorizontalOffset, ctx.Node.Position.Y);
             },
             options: new NodeAttachmentOptions

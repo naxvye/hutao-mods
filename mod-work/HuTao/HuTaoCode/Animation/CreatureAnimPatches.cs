@@ -41,13 +41,25 @@ internal static class CreatureAnimPatches
         {
             return;
         }
-        foreach (Node child in visuals.GetChildren())
+        if (FindController(visuals) is { } controller)
         {
-            if (child is FrameAnimController controller)
+            controller.HandleTrigger(trigger);
+        }
+    }
+
+    private static FrameAnimController? FindController(Node root)
+    {
+        if (root is FrameAnimController controller)
+        {
+            return controller;
+        }
+        foreach (Node child in root.GetChildren())
+        {
+            if (FindController(child) is { } found)
             {
-                controller.HandleTrigger(trigger);
-                return;
+                return found;
             }
         }
+        return null;
     }
 }

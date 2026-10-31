@@ -60,7 +60,7 @@ public sealed class DieMieLianZhan : ModCardTemplate
     {
         ArgumentNullException.ThrowIfNull(cardPlay.Target, "cardPlay.Target");
 
-        await DamageCmd.Attack(BaseDamage)
+        await DamageCmd.Attack((int)DynamicVars.Damage.BaseValue)
             .FromCard(this, cardPlay)
             .WithHitCount(2)
             .WithHitFx("vfx/vfx_attack_blunt")
