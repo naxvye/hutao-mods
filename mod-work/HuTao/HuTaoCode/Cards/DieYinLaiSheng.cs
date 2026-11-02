@@ -79,7 +79,8 @@ public sealed class DieYinLaiSheng : ModCardTemplate
         await HuTaoCmd.LoseHpFromCard(choiceContext, Owner, hpLoss, this, cardPlay);
 
         // 攻击力快照：未升级=最大生命 7%；升级后=最大生命 7%~14% 随当前生命插值（满血 7%）。
-        int atkGain = ComputeAtkGain(this);
+        // 快照量受「买一送一」加成（四舍五入）后再记录 GrantedAtk，保证刷新替换的差值结算一致。
+        int atkGain = HuTaoCmd.BoostCardGain(creature, ComputeAtkGain(this));
 
         DieYinPower? dieYin = await PowerCmd.Apply<DieYinPower>(choiceContext, creature, DynamicVars["Duration"].BaseValue, null, cardPlay.Card);
         if (dieYin != null)

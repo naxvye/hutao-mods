@@ -55,5 +55,8 @@
   "HU_TAO_CARD_LUN_HUI.smartDescription": "丢弃所有手牌，然后抽相同数量的牌。",
   "HU_TAO_CARD_ZHUAN_SHI.title": "转世",
   "HU_TAO_CARD_ZHUAN_SHI.description": "每回合首次造成伤害时，将伤害转为格挡。",
-  "HU_TAO_CARD_ZHUAN_SHI.smartDescription": "每回合首次造成伤害时，将伤害转为格挡。"
+  "HU_TAO_CARD_ZHUAN_SHI.smartDescription": "每回合首次造成伤害时，将伤害转为格挡。",
+  "HU_TAO_CARD_MAI_YI_SONG_YI.title": "买一送一",
+  "HU_TAO_CARD_MAI_YI_SONG_YI.description": "从卡牌中获得的攻击力与 力量 提高 {BonusPercent:diff()}%。",
+  "HU_TAO_CARD_MAI_YI_SONG_YI.smartDescription": "从卡牌中获得的攻击力与 力量 提高 {BonusPercent:diff()}%。"
 }

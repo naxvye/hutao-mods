@@ -1,5 +1,6 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -40,10 +41,13 @@ public sealed class XuKongLieYan : ModCardTemplate
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await PowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature, DynamicVars["Strength"].BaseValue, Owner.Creature, cardPlay.Card);
-        if (Owner.Creature.GetPower<DieYinPower>() != null)
+        Creature creature = Owner.Creature;
+        // 力量与攻击力施加量受「买一送一」加成（四舍五入）。
+        int strength = HuTaoCmd.BoostCardGain(creature, (int)DynamicVars["Strength"].BaseValue);
+        await PowerCmd.Apply<StrengthPower>(choiceContext, creature, strength, creature, cardPlay.Card);
+        if (creature.GetPower<DieYinPower>() != null)
         {
-            await PowerCmd.Apply<HuTaoAtkPower>(choiceContext, Owner.Creature, DieYinAtkGain, Owner.Creature, cardPlay.Card);
+            await PowerCmd.Apply<HuTaoAtkPower>(choiceContext, creature, HuTaoCmd.BoostCardGain(creature, DieYinAtkGain), creature, cardPlay.Card);
         }
     }
 

@@ -9,5 +9,7 @@
   "YOU_YOU_GUARD_POWER.title": "YouYou's Guard",
   "YOU_YOU_GUARD_POWER.description": "When enemies attack you: if you have Block, Block absorbs first and the excess is taken by YouYou.",
   "HU_TAO_POWER_REBIRTH_POWER.title": "Rebirth",
-  "HU_TAO_POWER_REBIRTH_POWER.description": "The first time you deal damage each turn, gain Block equal to that damage."
+  "HU_TAO_POWER_REBIRTH_POWER.description": "The first time you deal damage each turn, gain Block equal to that damage.",
+  "HU_TAO_POWER_MAI_YI_SONG_YI_POWER.title": "Buy One Get One",
+  "HU_TAO_POWER_MAI_YI_SONG_YI_POWER.description": "Strength and Attack Power gained from cards are increased by {Amount}%."
 }

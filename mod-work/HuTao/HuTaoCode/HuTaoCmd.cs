@@ -24,6 +24,21 @@ public static class HuTaoCmd
     }
 
     /// <summary>
+    /// 「买一送一」加成换算：卡牌打出时直接施加的攻击力/力量，乘以 (1 + Amount/100)，
+    /// 四舍五入（AwayFromZero）。无买一送一时原值返回。
+    /// 幽幽等非卡牌来源不经过本方法（用户口径：不加成）。
+    /// </summary>
+    public static int BoostCardGain(Creature creature, int amount)
+    {
+        MaiYiSongYiPower? power = creature.GetPower<MaiYiSongYiPower>();
+        if (power == null || amount <= 0)
+        {
+            return amount;
+        }
+        return (int)Math.Round(amount * (1m + power.Amount / 100m), MidpointRounding.AwayFromZero);
+    }
+
+    /// <summary>
     /// 卡牌效果导致玩家失去生命（不经过格挡）。
     /// 统一入口：先完成失去生命结算，再触发幽幽成长
     /// （遗物公式使用失血后的玩家生命值：ceil(4+12×(1-当前生命/最大生命))）。

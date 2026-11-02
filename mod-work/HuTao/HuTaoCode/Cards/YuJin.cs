@@ -18,7 +18,7 @@ namespace HuTao.Cards;
 /// 获得 1 点能量、抽 1 张牌，并将本牌立即返回手牌
 /// （OnPlay 中确认击杀后直接 CardPileCmd.Add 加回手牌——打出后的移动只在牌仍在 Play 堆时执行，
 /// 见 CardModel.cs 打出流程，因此不会重复进弃牌堆）。
-/// 升级：伤害 6→9，攻击力加成 50%→100%。
+/// 升级：伤害 6→9，攻击力加成 100%→150%。
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class YuJin : ModCardTemplate
@@ -26,8 +26,8 @@ public sealed class YuJin : ModCardTemplate
     private const int BaseEnergyCost = 1;
     private const int BaseDamage = 6;
 
-    // 攻击力加成（%）：基础 50%，升级 100%。
-    private const decimal BaseAtkPercent = 50m;
+    // 攻击力加成（%）：基础 100%，升级 150%。
+    private const decimal BaseAtkPercent = 100m;
     private const decimal UpgradeAtkPercentBonus = 50m;
 
     public YuJin() : base(BaseEnergyCost, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, true)

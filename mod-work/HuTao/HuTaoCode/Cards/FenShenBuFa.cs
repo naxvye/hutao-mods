@@ -49,7 +49,9 @@ public sealed class FenShenBuFa : ModCardTemplate
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay);
         if (Owner.Creature.GetPower<DieYinPower>() != null)
         {
-            await PowerCmd.Apply<HuTaoAtkPower>(choiceContext, Owner.Creature, (int)DynamicVars["AtkGain"].BaseValue, Owner.Creature, cardPlay.Card);
+            // 攻击力施加量受「买一送一」加成（四舍五入）。
+            await PowerCmd.Apply<HuTaoAtkPower>(choiceContext, Owner.Creature,
+                HuTaoCmd.BoostCardGain(Owner.Creature, (int)DynamicVars["AtkGain"].BaseValue), Owner.Creature, cardPlay.Card);
         }
     }
 

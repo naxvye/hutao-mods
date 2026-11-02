@@ -9,5 +9,7 @@
   "YOU_YOU_GUARD_POWER.title": "幽幽守护",
   "YOU_YOU_GUARD_POWER.description": "敌人攻击你时：若你有格挡，先由格挡吸收，超出部分由幽幽承担。",
   "HU_TAO_POWER_REBIRTH_POWER.title": "转世",
-  "HU_TAO_POWER_REBIRTH_POWER.description": "每回合首次造成伤害时，额外获得等量格挡。"
+  "HU_TAO_POWER_REBIRTH_POWER.description": "每回合首次造成伤害时，额外获得等量格挡。",
+  "HU_TAO_POWER_MAI_YI_SONG_YI_POWER.title": "买一送一",
+  "HU_TAO_POWER_MAI_YI_SONG_YI_POWER.description": "从卡牌中获得的攻击力与 力量 提高 {Amount}%。"
 }

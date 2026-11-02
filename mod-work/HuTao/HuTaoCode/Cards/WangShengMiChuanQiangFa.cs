@@ -40,6 +40,10 @@ public sealed class WangShengMiChuanQiangFa : ModCardTemplate
         new DynamicVar("AtkPercent", BaseAtkPercent)
     ];
 
+    // 标记为"打击"类卡牌：大型胶囊等古代遗物/事件会按 CardTag.Strike 查找基础打击卡，
+    // 缺少该标签会导致 First() 抛异常卡死（往生护符已标记 CardTag.Defend）。
+    protected override HashSet<CardTag> CanonicalTags => new() { CardTag.Strike };
+
     public override CardAssetProfile AssetProfile => new(
         PortraitPath: $"{Entry.ResPath}/images/cards/{GetType().Name}.png");
 
