@@ -18,7 +18,8 @@ namespace HuTao.Cards;
 /// 蝶焰裂袭：对所有敌人造成（攻击力×{AtkPercent}%）点伤害（基础 0，卡面 {Damage} 动态显示实际总伤害），
 /// 并施加 {XueMeiStacks} 层血梅香。
 /// </summary>
-[RegisterCard(typeof(HuTaoCardPool))]
+// [TEST-DISABLED] 测试新卡期间临时移出卡池，测试完恢复
+// [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class DieYanLieXi : ModCardTemplate
 {
     private const int BaseEnergyCost = 1;
@@ -71,10 +72,7 @@ public sealed class DieYanLieXi : ModCardTemplate
         decimal stacks = DynamicVars["XueMeiStacks"].BaseValue;
         foreach (Creature opponent in Owner.Creature.CombatState!.GetOpponentsOf(Owner.Creature))
         {
-            if (opponent.IsAlive)
-            {
-                await PowerCmd.Apply<XueMeiXiangPower>(choiceContext, opponent, stacks, null, cardPlay.Card);
-            }
+            await HuTaoCmd.ApplyXueMeiXiang(choiceContext, Owner, opponent, (int)stacks, null, cardPlay);
         }
     }
 

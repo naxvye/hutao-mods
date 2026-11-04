@@ -15,7 +15,8 @@ namespace HuTao.Cards;
 /// 焚身步法：获得 {Block} 点格挡；
 /// 若处于蝶引状态，获得 2 点攻击力（持续到战斗结束，蝶引结束不回收）。
 /// </summary>
-[RegisterCard(typeof(HuTaoCardPool))]
+// [TEST-DISABLED] 测试新卡期间临时移出卡池，测试完恢复
+// [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class FenShenBuFa : ModCardTemplate
 {
     private const int BaseEnergyCost = 1;

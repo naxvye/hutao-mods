@@ -14,7 +14,8 @@ namespace HuTao.Cards;
 /// 能力效果由 power RebirthPower 承载（能力卡打出后离开牌堆，power 持续到战斗结束）。
 /// 注意：PowerCmd.Apply 的 amount 为 0 时会直接跳过，故固定施加 1 层。
 /// </summary>
-[RegisterCard(typeof(HuTaoCardPool))]
+// [TEST-DISABLED] 测试新卡期间临时移出卡池，测试完恢复
+// [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class ZhuanShi : ModCardTemplate
 {
     private const int BaseEnergyCost = 1;

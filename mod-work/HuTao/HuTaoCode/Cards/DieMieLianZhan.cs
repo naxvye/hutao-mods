@@ -18,7 +18,8 @@ namespace HuTao.Cards;
 /// 蝶灭连斩：造成（{Damage} + 攻击力×{AtkPercent}%）点伤害 2 次，并立即触发 2 次【血梅香】。
 /// 加成通过 ModifyDamageAdditive 接入管线（每段独立结算，仅 powered attack 生效）。
 /// </summary>
-[RegisterCard(typeof(HuTaoCardPool))]
+// [TEST-DISABLED] 测试新卡期间临时移出卡池，测试完恢复
+// [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class DieMieLianZhan : ModCardTemplate
 {
     private const int BaseEnergyCost = 2;

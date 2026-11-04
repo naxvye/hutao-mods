@@ -13,7 +13,8 @@ namespace HuTao.Cards;
 /// 充能：获得 1 点元素能量，抽 1 张牌。消耗。
 /// 升级：费用 1→0，抽牌 1→2（去掉原版能量句）。
 /// </summary>
-[RegisterCard(typeof(HuTaoCardPool))]
+// [TEST-DISABLED] 测试新卡期间临时移出卡池，测试完恢复
+// [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class ChongNeng : ModCardTemplate
 {
     private const int BaseEnergyCost = 1;

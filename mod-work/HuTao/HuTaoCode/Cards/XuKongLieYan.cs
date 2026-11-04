@@ -17,7 +17,8 @@ namespace HuTao.Cards;
 /// 若处于蝶引状态，额外获得 4 点攻击力。
 /// 升级：力量 2→3，费用 2→1。
 /// </summary>
-[RegisterCard(typeof(HuTaoCardPool))]
+// [TEST-DISABLED] 测试新卡期间临时移出卡池，测试完恢复
+// [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class XuKongLieYan : ModCardTemplate
 {
     private const int BaseEnergyCost = 2;

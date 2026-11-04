@@ -57,7 +57,8 @@ public static class HuTaoCmd
     /// <summary>
     /// 对目标立即触发 N 次血梅香。
     /// </summary>
-    public static async Task TriggerXueMeiXiang(Creature target, int times)
+    /// <param name="consume">每次触发是否消耗 1 层（血梅绽放传 false）。</param>
+    public static async Task TriggerXueMeiXiang(Creature target, int times, bool consume = true)
     {
         XueMeiXiangPower? power = target.GetPower<XueMeiXiangPower>();
         if (power == null)
@@ -66,7 +67,29 @@ public static class HuTaoCmd
         }
         for (int i = 0; i < times; i++)
         {
-            await power.Trigger();
+            if (!target.IsAlive)
+            {
+                return;
+            }
+            await power.Trigger(consume: consume);
+        }
+    }
+
+    /// <summary>
+    /// 施加血梅香的统一入口：所有卡牌/效果施加血梅香都必须经过本方法，
+    /// 以便「血梅回响」（施加血梅香时抽 1 张牌）等触发型能力统一生效。
+    /// </summary>
+    public static async Task ApplyXueMeiXiang(PlayerChoiceContext choiceContext, Player player, Creature target, int stacks, CardModel? source, CardPlay? cardPlay)
+    {
+        if (stacks <= 0 || !target.IsAlive)
+        {
+            return;
+        }
+        await PowerCmd.Apply<XueMeiXiangPower>(choiceContext, target, stacks, source != null ? player.Creature : null, cardPlay?.Card);
+        // 血梅回响：每次施加动作抽 1 张牌（Q2-A：按施加动作计，不按层数计）。
+        if (player.Creature.GetPower<XueMeiHuiXiangPower>() != null)
+        {
+            await CardPileCmd.Draw(choiceContext, 1, player);
         }
     }
 }

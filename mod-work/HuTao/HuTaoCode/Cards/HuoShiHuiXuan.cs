@@ -14,7 +14,8 @@ namespace HuTao.Cards;
 /// <summary>
 /// 火势回旋：对所有敌人造成 {Damage} 点伤害 3 次。
 /// </summary>
-[RegisterCard(typeof(HuTaoCardPool))]
+// [TEST-DISABLED] 测试新卡期间临时移出卡池，测试完恢复
+// [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class HuoShiHuiXuan : ModCardTemplate
 {
     private const int BaseEnergyCost = 2;

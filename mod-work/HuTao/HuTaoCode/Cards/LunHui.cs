@@ -11,7 +11,8 @@ namespace HuTao.Cards;
 /// <summary>
 /// 轮回：丢弃所有手牌，然后抽相同数量的牌。升级后费用 1→0。
 /// </summary>
-[RegisterCard(typeof(HuTaoCardPool))]
+// [TEST-DISABLED] 测试新卡期间临时移出卡池，测试完恢复
+// [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class LunHui : ModCardTemplate
 {
     private const int BaseEnergyCost = 1;

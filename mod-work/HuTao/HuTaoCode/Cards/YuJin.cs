@@ -20,7 +20,8 @@ namespace HuTao.Cards;
 /// 见 CardModel.cs 打出流程，因此不会重复进弃牌堆）。
 /// 升级：伤害 6→9，攻击力加成 100%→150%。
 /// </summary>
-[RegisterCard(typeof(HuTaoCardPool))]
+// [TEST-DISABLED] 测试新卡期间临时移出卡池，测试完恢复
+// [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class YuJin : ModCardTemplate
 {
     private const int BaseEnergyCost = 1;

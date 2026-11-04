@@ -14,8 +14,8 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace HuTao.Cards;
 
 /// <summary>
-/// 终祭蝶舞：造成 6 点伤害；
-/// 若你处于蝶引状态，改为造成 6+{AtkPercent}% 攻击力 点伤害，并施加 {XueMeiStacks} 层血梅香。
+/// 终祭蝶舞：造成 6 点伤害，并施加 {XueMeiStacks} 层血梅香（无需蝶引状态）；
+/// 若你处于蝶引状态，攻击力加成 {AtkPercent}% 生效。
 /// 蝶引加成通过 ModifyDamageAdditive 接入游戏原生伤害管线，
 /// 卡面预览（DamageVar）与实际伤害（CreatureCmd）自动应用同一加成与易伤/减伤修正。
 /// </summary>
@@ -76,11 +76,9 @@ public sealed class ZhongJiDieWu : ModCardTemplate
             .WithHitFx("vfx/vfx_attack_blunt")
             .Execute(choiceContext);
 
-        if (Owner.Creature.GetPower<DieYinPower>() != null)
-        {
-            decimal stacks = DynamicVars["XueMeiStacks"].BaseValue;
-            await PowerCmd.Apply<XueMeiXiangPower>(choiceContext, cardPlay.Target, stacks, null, cardPlay.Card);
-        }
+        // 血梅香施加无条件生效（用户确认：不再要求蝶引状态）。
+        decimal stacks = DynamicVars["XueMeiStacks"].BaseValue;
+        await HuTaoCmd.ApplyXueMeiXiang(choiceContext, Owner, cardPlay.Target, (int)stacks, null, cardPlay);
     }
 
     protected override void OnUpgrade()

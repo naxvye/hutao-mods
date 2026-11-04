@@ -16,7 +16,8 @@ namespace HuTao.Cards;
 /// 若处于蝶引状态，额外抽 1 张牌。
 /// 失血走 HuTaoCmd.LoseHpFromCard 统一入口（自动触发幽幽成长）。
 /// </summary>
-[RegisterCard(typeof(HuTaoCardPool))]
+// [TEST-DISABLED] 测试新卡期间临时移出卡池，测试完恢复
+// [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class FanShi : ModCardTemplate
 {
     private const int BaseEnergyCost = 0;
