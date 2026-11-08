@@ -15,11 +15,10 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace HuTao.Cards;
 
 /// <summary>
-/// 蝶灭连斩：造成（{Damage} + 攻击力×{AtkPercent}%）点伤害 2 次，并立即触发 2 次【血梅香】。
+/// 蝶灭连斩：造成（{Damage} + 攻击力×{AtkPercent}%）点伤害 2 次，并立即触发 1 次【血梅香】。
 /// 加成通过 ModifyDamageAdditive 接入管线（每段独立结算，仅 powered attack 生效）。
 /// </summary>
-// [TEST-DISABLED] 测试新卡期间临时移出卡池，测试完恢复
-// [RegisterCard(typeof(HuTaoCardPool))]
+[RegisterCard(typeof(HuTaoCardPool))]
 public sealed class DieMieLianZhan : ModCardTemplate
 {
     private const int BaseEnergyCost = 2;
@@ -68,8 +67,8 @@ public sealed class DieMieLianZhan : ModCardTemplate
             .Targeting(cardPlay.Target)
             .Execute(choiceContext);
 
-        // 血梅香立即触发 2 次（Trigger 内部自带存活检查，目标已死则安全跳过）。
-        await HuTaoCmd.TriggerXueMeiXiang(cardPlay.Target, 2);
+        // 血梅香立即触发 1 次（Trigger 内部自带存活检查，目标已死则安全跳过）。
+        await HuTaoCmd.TriggerXueMeiXiang(cardPlay.Target, 1);
     }
 
     protected override void OnUpgrade()

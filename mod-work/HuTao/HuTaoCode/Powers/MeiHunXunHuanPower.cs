@@ -11,8 +11,8 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace HuTao.Powers;
 
 /// <summary>
-/// 梅魂循环（能力「梅魂循环」的载体，挂在玩家身上的常驻 buff）：
-/// 触发【血梅香】时，下回合回复 1 点能量（每战斗回合最多 1 次）。
+/// 梅魂循环（能力「梅魂循环」的载体，挂在玩家身上的常驻 buff，可叠加）：
+/// 触发【血梅香】时，下回合回复能量（每战斗回合最多结算 1 次，每层回复 1 点）。
 /// 由 <see cref="XueMeiXiangPower.Trigger"/> 在每次触发后调用 <see cref="OnXueMeiXiangTriggered"/>。
 /// </summary>
 [RegisterPower]
@@ -21,6 +21,9 @@ public sealed class MeiHunXunHuanPower : ModPowerTemplate
     public override PowerType Type => PowerType.Buff;
 
     public override PowerStackType StackType => PowerStackType.Counter;
+
+    // 单实例叠加：打出多张时层数 +1，而不是生成多个独立实例。
+    public override PowerInstanceType InstanceType => PowerInstanceType.None;
 
     public override string? CustomIconPath => $"{Entry.ResPath}/images/powers/mei_hun_xun_huan.png";
 
@@ -37,14 +40,14 @@ public sealed class MeiHunXunHuanPower : ModPowerTemplate
         return Task.CompletedTask;
     }
 
-    /// <summary>血梅香触发回调：本回合首个触发给「下回合 +1 能量」。</summary>
+    /// <summary>血梅香触发回调：本回合首个触发给「下回合 +Amount 能量」（每层 1 点）。</summary>
     public async Task OnXueMeiXiangTriggered()
     {
-        if (_grantedThisRound)
+        if (_grantedThisRound || Amount <= 0)
         {
             return;
         }
         _grantedThisRound = true;
-        await PowerCmd.Apply<EnergyNextTurnPower>(new ThrowingPlayerChoiceContext(), Owner, 1, Owner, null);
+        await PowerCmd.Apply<EnergyNextTurnPower>(new ThrowingPlayerChoiceContext(), Owner, Amount, Owner, null);
     }
 }

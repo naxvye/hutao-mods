@@ -15,8 +15,7 @@ namespace HuTao.Cards;
 /// 蝶影护身：获得 {Block} 点格挡；
 /// 若处于蝶引状态，额外获得 5 点格挡并抽 {DrawCount} 张牌。
 /// </summary>
-// [TEST-DISABLED] 测试新卡期间临时移出卡池，测试完恢复
-// [RegisterCard(typeof(HuTaoCardPool))]
+[RegisterCard(typeof(HuTaoCardPool))]
 public sealed class DieYingHuShen : ModCardTemplate
 {
     private const int BaseEnergyCost = 1;

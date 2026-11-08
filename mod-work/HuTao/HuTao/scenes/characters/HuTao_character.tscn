@@ -6,7 +6,7 @@
 
 [node name="Visuals" type="AnimatedSprite2D" parent="."]
 unique_name_in_owner = true
-position = Vector2(0, 0)
+position = Vector2(-48, 0)
 scale = Vector2(0.74, 0.74)
 offset = Vector2(0, -156)
 texture = ExtResource("1_character")
@@ -15,19 +15,19 @@ texture = ExtResource("1_character")
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 0
-offset_left = -82.0
+offset_left = -130.0
 offset_top = -232.0
-offset_right = 82.0
+offset_right = 34.0
 offset_bottom = 32.0
 
 [node name="IntentPos" type="Marker2D" parent="."]
 unique_name_in_owner = true
-position = Vector2(24, -224)
+position = Vector2(-24, -224)
 
 [node name="CenterPos" type="Marker2D" parent="."]
 unique_name_in_owner = true
-position = Vector2(0, -96)
+position = Vector2(-48, -96)
 
 [node name="TalkPos" type="Marker2D" parent="."]
 unique_name_in_owner = true
-position = Vector2(0, -184)
+position = Vector2(-48, -184)

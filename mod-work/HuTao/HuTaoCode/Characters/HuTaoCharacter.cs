@@ -84,25 +84,37 @@ public sealed class HuTaoCharacter : ModCharacterTemplate<HuTaoCardPool, HuTaoRe
             return null;
         }
         Node? placeholder = FindNode(visuals, "Visuals");
-        if (placeholder != null)
+        if (placeholder is Node2D bodyNode)
         {
+            // 注意：不能 QueueFree 占位节点！NCreatureVisuals._Ready 在场景实例化时已把
+            // %Visuals 缓存到 _body（NCreatureVisuals.Body），原版 SurroundedPower（转向/被围困）
+            // 翻转的就是这个引用——释放它会指向已释放节点，打出指向性卡牌时抛
+            // ObjectDisposedException 导致游戏卡死（实测 2026-11-07）。
+            // 方案：占位节点保留为"翻转容器"，仅清空其绘制内容；动画控制器挂为子节点，
+            // 原版翻转 body.Scale 时整体镜像生效。
             Vector2 offset = placeholder switch
             {
                 Sprite2D s => s.Offset,
                 AnimatedSprite2D a => a.Offset,
                 _ => Vector2.Zero,
             };
+            switch (placeholder)
+            {
+                case AnimatedSprite2D a:
+                    a.SpriteFrames = null;
+                    break;
+                case Sprite2D s:
+                    s.Texture = null;
+                    break;
+            }
             var controller = new FrameAnimController
             {
-                Name = "Visuals",
-                Position = ((Node2D)placeholder).Position,
-                Scale = ((Node2D)placeholder).Scale,
+                Name = "VisualsAnim",
+                // 相对占位节点归零：Position/Scale 继承占位（占位保留 tscn 中的定位与缩放）。
+                Position = Vector2.Zero,
                 Offset = offset,
             };
-            Node? parent = placeholder.GetParent();
-            parent.AddChild(controller);
-            parent.MoveChild(controller, placeholder.GetIndex());
-            placeholder.QueueFree();
+            bodyNode.AddChild(controller);
         }
         return visuals;
     }

@@ -13,8 +13,7 @@ namespace HuTao.Cards;
 /// 残火回避：获得 {Block} 点格挡；
 /// 若生命值低于等于 50%，额外获得 10 点格挡。
 /// </summary>
-// [TEST-DISABLED] 测试新卡期间临时移出卡池，测试完恢复
-// [RegisterCard(typeof(HuTaoCardPool))]
+[RegisterCard(typeof(HuTaoCardPool))]
 public sealed class CanHuoHuiBi : ModCardTemplate
 {
     private const int BaseEnergyCost = 1;

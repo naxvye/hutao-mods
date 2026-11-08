@@ -77,7 +77,7 @@ public static class HuTaoCmd
 
     /// <summary>
     /// 施加血梅香的统一入口：所有卡牌/效果施加血梅香都必须经过本方法，
-    /// 以便「血梅回响」（施加血梅香时抽 1 张牌）等触发型能力统一生效。
+    /// 以便「血梅回响」（施加血梅香时抽牌）等触发型能力统一生效。
     /// </summary>
     public static async Task ApplyXueMeiXiang(PlayerChoiceContext choiceContext, Player player, Creature target, int stacks, CardModel? source, CardPlay? cardPlay)
     {
@@ -86,10 +86,11 @@ public static class HuTaoCmd
             return;
         }
         await PowerCmd.Apply<XueMeiXiangPower>(choiceContext, target, stacks, source != null ? player.Creature : null, cardPlay?.Card);
-        // 血梅回响：每次施加动作抽 1 张牌（Q2-A：按施加动作计，不按层数计）。
-        if (player.Creature.GetPower<XueMeiHuiXiangPower>() != null)
+        // 血梅回响：每次施加动作按回响层数抽牌（打出两张回响 = 每次施加抽 2 张）。
+        int drawCount = player.Creature.GetPower<XueMeiHuiXiangPower>()?.Amount ?? 0;
+        if (drawCount > 0)
         {
-            await CardPileCmd.Draw(choiceContext, 1, player);
+            await CardPileCmd.Draw(choiceContext, drawCount, player);
         }
     }
 }

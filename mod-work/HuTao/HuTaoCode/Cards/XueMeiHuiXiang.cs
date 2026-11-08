@@ -11,7 +11,7 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace HuTao.Cards;
 
 /// <summary>
-/// 血梅回响（能力）：施加【血梅香】时，抽 1 张牌（Q2-A：按施加动作计，不按层数计）。
+/// 血梅回响（能力）：施加【血梅香】时，按回响层数抽牌（可叠加，打出两张 = 每次施加抽 2 张）。
 /// 触发逻辑在 HuTaoCmd.ApplyXueMeiXiang 统一施加入口内实现。
 /// 升级：费用 1→0。
 /// </summary>

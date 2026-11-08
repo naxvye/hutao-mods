@@ -40,6 +40,13 @@ public sealed class XueMeiXiangPower : ModPowerTemplate
     ];
 
     /// <summary>
+    /// 触发时的战斗状态引用：血梅香击杀敌人后，官方 RemoveCreature 会把死者的 CombatState 置 null
+    /// （CombatState.cs RemoveCreature），此后 Owner.CombatState?.PlayerCreatures 拿不到玩家侧 Power
+    /// （实测梅焰余生击杀结算因此静默失败）。在触发入口（敌人尚存活）缓存，供击杀后查找使用。
+    /// </summary>
+    private ICombatState? _combatStateAtTrigger;
+
+    /// <summary>
     /// 触发一次：结算伤害并（默认）消耗 1 层。
     /// </summary>
     /// <param name="consume">是否消耗 1 层（血梅绽放传 false）。</param>
@@ -51,13 +58,42 @@ public sealed class XueMeiXiangPower : ModPowerTemplate
             return;
         }
 
+        // 成分明细日志：方便核对 伤害 = ceil(层数 × (基础 + 渗透) × 积势乘数) 的每一环。
+        XueMeiShenTouPower? shenTou = FindPlayerPower<XueMeiShenTouPower>();
+        MeiHuoJiShiPower? jiShi = FindPlayerPower<MeiHuoJiShiPower>();
+        decimal perStack = BaseDamage + (shenTou?.Amount ?? 0);
+        decimal mult = jiShi != null && Amount > jiShi.Amount ? jiShi.DamageMultiplier : 1m;
+        Entry.Logger.Info($"[血梅香] 触发: 目标={Owner.Name} 层数={Amount} 每层={perStack}(基础{BaseDamage}+渗透{shenTou?.Amount ?? 0}) 积势乘数={mult}(阈值{jiShi?.Amount.ToString() ?? "无"}) 伤害={ComputeDamage(Amount)} 消耗={consume}");
+
+        // 敌人尚存活时缓存战斗状态（死亡后 Owner.CombatState 会被官方 RemoveCreature 置 null）。
+        _combatStateAtTrigger = Owner.CombatState ?? _combatStateAtTrigger;
+
         await CreatureCmd.Damage(new ThrowingPlayerChoiceContext(), Owner, ComputeDamage(Amount),
             ValueProp.Unblockable | ValueProp.Unpowered, null, null);
 
-        // 梅焰余生：本战斗回合内有敌人死于血梅香伤害则置位（下回合开始结算奖励）。
+        // 梅焰余生：血梅香伤害击杀敌人 → 结算奖励。
         if (!Owner.IsAlive)
         {
-            FindPlayerPower<MeiYanYuShengPower>()?.MarkKillThisRound();
+            // 注意：判定"是否最后一击"必须用缓存的战斗状态——Owner 是刚死的敌人，
+            // 其 CombatState 已被官方 RemoveCreature 置 null，用它会永远误判 combatEnding=True。
+            // 用 CombatState.Enemies 直查敌方列表（GetOpponentsOf 依赖 Side 枚举语义，不可靠）。
+            ICombatState? combatState = _combatStateAtTrigger ?? Owner.CombatState;
+            bool combatEnding = combatState == null
+                || !combatState.Enemies.Any(opponent => opponent.IsAlive);
+            // 梅焰余生可叠加（Instanced）：打出多张会生成多个独立实例，逐一结算（每实例各发一份奖励）。
+            // 最后一击（无存活敌人）时战斗即将结束，奖励命令会被回合结束流程取消（实测丢失）——
+            // 仅置标记（纯字段写入），战斗结束钩子 AfterCombatEnd 内补发生命上限与元素能量。
+            foreach (MeiYanYuShengPower yuSheng in FindPlayerPowers<MeiYanYuShengPower>().ToList())
+            {
+                if (combatEnding)
+                {
+                    yuSheng.MarkPendingLastKillReward();
+                }
+                else
+                {
+                    await yuSheng.OnXueMeiXiangKill();
+                }
+            }
         }
 
         if (consume && Owner.IsAlive && Amount > 0)
@@ -65,12 +101,15 @@ public sealed class XueMeiXiangPower : ModPowerTemplate
             await PowerCmd.Decrement(this);
         }
 
-        // 血梅裂变：本回合每次触发时额外触发一次，且额外触发同样消耗 1 层（Q3-B）。
-        // 层数已被消耗至 0（power 被移除）或目标死亡时跳过。
-        if (allowFission && Owner.IsAlive && Owner.GetPower<XueMeiXiangPower>() != null
-            && FindPlayerPower<XueMeiLieBianPower>() != null)
+        // 血梅裂变：每次触发时额外触发 Amount 次（打出多张可叠加），额外触发同样消耗 1 层
+        // （Q3-B；整场战斗有效）。层数已被消耗至 0（power 被移除）或目标死亡时停止。
+        if (allowFission && Owner.IsAlive && Owner.GetPower<XueMeiXiangPower>() != null)
         {
-            await Trigger(consume: true, allowFission: false);
+            int extraTriggers = FindPlayerPower<XueMeiLieBianPower>()?.Amount ?? 0;
+            for (int i = 0; i < extraTriggers && Owner.IsAlive && Owner.GetPower<XueMeiXiangPower>() != null; i++)
+            {
+                await Trigger(consume: true, allowFission: false);
+            }
         }
 
         // 梅魂循环：每次触发计一次（每战斗回合最多生效 1 次）。
@@ -107,12 +146,21 @@ public sealed class XueMeiXiangPower : ModPowerTemplate
         return Math.Ceiling(result);
     }
 
-    /// <summary>查找玩家阵营身上（胡桃）的指定 Power；血梅香的 Owner 是敌人，加成来源均挂在玩家侧。</summary>
+    /// <summary>查找玩家阵营身上（胡桃）的指定 Power；血梅香的 Owner 是敌人，加成来源均挂在玩家侧。
+    /// 优先用触发时缓存的战斗状态——击杀后 Owner.CombatState 会被官方 RemoveCreature 置 null。</summary>
     private T? FindPlayerPower<T>() where T : PowerModel
     {
-        return Owner.CombatState?.PlayerCreatures
+        return (_combatStateAtTrigger ?? Owner.CombatState)?.PlayerCreatures
             .Select(c => c.GetPower<T>())
             .FirstOrDefault(p => p != null);
+    }
+
+    /// <summary>查找玩家阵营身上（胡桃）指定 Power 的全部实例（梅焰余生为 Instanced 可叠加）。</summary>
+    private IEnumerable<T> FindPlayerPowers<T>() where T : PowerModel
+    {
+        return (_combatStateAtTrigger ?? Owner.CombatState)?.PlayerCreatures
+            .SelectMany(c => c.GetPowerInstances<T>())
+            ?? [];
     }
 
     /// <summary>

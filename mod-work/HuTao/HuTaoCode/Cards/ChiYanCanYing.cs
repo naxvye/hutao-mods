@@ -12,8 +12,7 @@ namespace HuTao.Cards;
 /// <summary>
 /// 赤焰残影：抽 2 张牌，下回合获得 1 点能量。升级：费用 1→0。
 /// </summary>
-// [TEST-DISABLED] 测试新卡期间临时移出卡池，测试完恢复
-// [RegisterCard(typeof(HuTaoCardPool))]
+[RegisterCard(typeof(HuTaoCardPool))]
 public sealed class ChiYanCanYing : ModCardTemplate
 {
     private const int BaseEnergyCost = 1;

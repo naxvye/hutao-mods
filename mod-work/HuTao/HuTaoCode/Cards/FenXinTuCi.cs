@@ -19,8 +19,7 @@ namespace HuTao.Cards;
 /// 若处于蝶引状态，额外造成相当于攻击力 {AtkPercent}% 的伤害。
 /// 加成通过 ModifyDamageAdditive 接入原生伤害管线，卡面预览与实际伤害一致。
 /// </summary>
-// [TEST-DISABLED] 测试新卡期间临时移出卡池，测试完恢复
-// [RegisterCard(typeof(HuTaoCardPool))]
+[RegisterCard(typeof(HuTaoCardPool))]
 public sealed class FenXinTuCi : ModCardTemplate
 {
     private const int BaseEnergyCost = 1;

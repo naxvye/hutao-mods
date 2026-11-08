@@ -19,7 +19,7 @@ namespace HuTao.Cards;
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class MeiLuoZhongJu : ModCardTemplate
 {
-    private const int BaseEnergyCost = 2;
+    private const int BaseEnergyCost = 3;
 
     public MeiLuoZhongJu() : base(BaseEnergyCost, CardType.Skill, CardRarity.Uncommon, TargetType.AllEnemies, true)
     {

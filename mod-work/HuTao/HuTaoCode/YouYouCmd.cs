@@ -59,7 +59,8 @@ public static class YouYouCmd
 
     /// <summary>
     /// 卡牌效果导致玩家失去生命后，幽幽的成长结算（遗物描述公式，每回合最多触发一次）：
-    /// 幽幽获得 ceil(4 + 12×(1 - 玩家当前生命/玩家最大生命)) 点生命上限，当前生命值增加等量数值。
+    /// 幽幽获得 ceil(玩家最大生命 × (10% + 10% × (1 - 玩家当前生命/玩家最大生命))) 点生命上限，
+    /// 当前生命值增加等量数值（2026-11-05 调整：改为与玩家生命比例挂钩，满血 10%、空血 20%，同升级蝶引模式）。
     /// 公式使用失血后的玩家生命值（调用方应先完成失去生命结算）。
     /// 注意：卡牌直接增加幽幽生命值的效果不走此入口，不受每回合一次限制。
     /// 灵体态（死亡驻留）时该结算同时使其复活（实体化：切实体贴图 + 恢复血条显示）。
@@ -78,7 +79,7 @@ public static class YouYouCmd
         _growthTriggeredThisTurn = true;
         decimal playerMax = player.Creature.MaxHp;
         decimal ratio = playerMax > 0 ? (decimal)player.Creature.CurrentHp / playerMax : 0m;
-        int gain = (int)Math.Ceiling(4m + 12m * (1m - ratio));
+        int gain = (int)Math.Ceiling(playerMax * (0.10m + 0.10m * (1m - ratio)));
 
         bool wasAlive = youYou.IsAlive;
         if (!wasAlive)

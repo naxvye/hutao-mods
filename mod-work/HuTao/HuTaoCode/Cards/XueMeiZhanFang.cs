@@ -12,7 +12,7 @@ namespace HuTao.Cards;
 
 /// <summary>
 /// 血梅绽放：立即触发 {TriggerCount} 次【血梅香】伤害，且不消耗【血梅香】层数。
-/// 升级：触发次数 2→3。
+/// 升级：触发次数 2→3（2026-11-08 调整）。
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class XueMeiZhanFang : ModCardTemplate

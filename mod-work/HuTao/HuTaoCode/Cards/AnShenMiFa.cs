@@ -16,9 +16,9 @@ namespace HuTao.Cards;
 
 /// <summary>
 /// 安神秘法：消耗 1 点能量与 2 点元素能量。对所有敌人造成 {Damage} 点伤害，
-/// 并额外造成 {AtkPercent}% 攻击力的伤害；回复实际造成伤害 20% 的生命值（最多计算 2 个敌人）；
-/// 若生命值低于等于 50%，伤害提高 20%，并额外回复实际造成伤害 20% 的生命值。
-/// 升级：伤害 8→10，攻击力加成 100%→150%。
+/// 并额外造成 {AtkPercent}% 攻击力的伤害；回复造成伤害 20% 的生命值（含被格挡的伤害，不计溢出；
+/// 最多计算 2 个敌人）；若生命值低于等于 50%，伤害提高 20%，并额外回复造成伤害 50% 的生命值。
+/// 升级：伤害 8→10，攻击力加成 150%→200%。
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 [RegisterCharacterStarterCard(typeof(HuTaoCharacter), 1)]
@@ -29,11 +29,11 @@ public sealed class AnShenMiFa : ModCardTemplate
 
     private const decimal BaseDamage = 8m;
     private const decimal UpgradeDamageBonus = 2m;
-    private const decimal BaseAtkPercent = 100m;
+    private const decimal BaseAtkPercent = 150m;
     private const decimal UpgradeAtkPercentBonus = 50m;
 
     private const decimal HealRatio = 0.2m;
-    private const decimal LowHpHealRatio = 0.4m;
+    private const decimal LowHpHealRatio = 0.7m; // 基础 20% + 半血额外 50%。
     private const decimal LowHpDamageMultiplier = 1.2m;
     private const int MaxHealTargets = 2;
 
@@ -91,10 +91,10 @@ public sealed class AnShenMiFa : ModCardTemplate
             .WithHitFx("vfx/vfx_attack_blunt");
         await attack.Execute(choiceContext);
 
-        // 实际造成伤害 = 未格挡伤害 - 溢出伤害（即目标真实生命流失，不含被格挡与过量部分）；
-        // 回复计算最多计入 2 个敌人（取实际造成伤害最高的两个）。
+        // 回复基数 = 总伤害（含被格挡部分）- 溢出伤害；2026-11-07 调整：打在格挡上的伤害也计入。
+        // 回复计算最多计入 2 个敌人（取造成伤害最高的两个）。
         int healBase = attack.Results
-            .Select(group => group.Sum(d => d.UnblockedDamage - d.OverkillDamage))
+            .Select(group => group.Sum(d => d.TotalDamage - d.OverkillDamage))
             .OrderByDescending(total => total)
             .Take(MaxHealTargets)
             .Sum();
