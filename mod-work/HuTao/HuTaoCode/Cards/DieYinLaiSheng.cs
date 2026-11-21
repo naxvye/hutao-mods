@@ -2,9 +2,11 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using HuTao.Characters;
+using HuTao.Combat;
 using HuTao.Powers;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
@@ -37,8 +39,33 @@ public sealed class DieYinLaiSheng : ModCardTemplate
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DynamicVar("Duration", DieYinDuration)
+        new DynamicVar("Duration", DieYinDuration),
+        new DieYinAtkVar()
     ];
+
+    /// <summary>
+    /// 攻击力获取量：随当前生命实时计算（升级后 7%~14% 最大生命插值），卡面显示动态单数值。
+    /// 局外（图鉴/牌库无 Creature 上下文）保持 BaseValue 兜底 = 胡桃初始生命 75 × 7% = 5。
+    /// </summary>
+    private sealed class DieYinAtkVar : DynamicVar
+    {
+        public DieYinAtkVar() : base("AtkGain", (int)Math.Floor(75m * BaseAtkRatio))
+        {
+        }
+
+        public override void UpdateCardPreview(CardModel card, CardPreviewMode previewMode, Creature? target, bool runGlobalHooks)
+        {
+            Creature? creature = card.Owner?.Creature;
+            if (creature != null && creature.MaxHp > 0)
+            {
+                PreviewValue = ComputeAtkGain(card);
+            }
+        }
+    }
+
+    // 卡面简洁化：蝶引/攻击力的详细规则放关键词解释弹窗
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
+        [HuTaoHoverTips.DieYin, HuTaoHoverTips.Atk, HuTaoHoverTips.Pyro];
 
     public override CardAssetProfile AssetProfile => new(
         PortraitPath: $"{Entry.ResPath}/images/cards/{GetType().Name}.png");
@@ -49,7 +76,8 @@ public sealed class DieYinLaiSheng : ModCardTemplate
         Creature? creature = card.Owner?.Creature;
         if (creature == null || creature.MaxHp <= 0)
         {
-            return (int)Math.Floor(UpgradedAtkRatio * 100m);
+            // 局外兜底：胡桃初始生命 75 × 7%（向下取整）
+            return (int)Math.Floor(75m * BaseAtkRatio);
         }
         if (card.CurrentUpgradeLevel > 0)
         {
@@ -87,6 +115,8 @@ public sealed class DieYinLaiSheng : ModCardTemplate
         {
             dieYin.GrantedAtk = atkGain;
         }
+        // 武器附着栈：蝶引触发 → 火附着（后触发的覆盖先触发的，双向覆盖由 ElementInfusionState 管理）。
+        ElementInfusionState.PushDieYin();
 
         // 攻击力份额替换：增减差值（ModifyAmount 支持负 offset）。
         decimal delta = atkGain - oldShare;

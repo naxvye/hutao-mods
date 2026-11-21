@@ -40,9 +40,6 @@ public sealed class CanHuaZhongYan : ModCardTemplate
         new DynamicVar("DamageMult", BaseDamageMult)
     ];
 
-    public override CardAssetProfile AssetProfile => new(
-        PortraitPath: $"{Entry.ResPath}/images/cards/{GetType().Name}.png");
-
     protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HuTaoHoverTips.XueMei];
 
     // 伤害 = 基础值 + 全场血梅香总层数 × DamageMult（仅在自身作为伤害来源的 powered attack 时生效）。

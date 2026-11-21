@@ -1,4 +1,4 @@
-﻿﻿using MegaCrit.Sts2.Core.Commands;
+﻿﻿﻿﻿using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -7,6 +7,8 @@ using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using HuTao.Characters;
+using HuTao.Combat;
+using HuTao.Powers;
 using STS2RitsuLib.Combat.SecondaryResources;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
@@ -45,10 +47,13 @@ public sealed class HuTaoRelic : ModRelicTemplate
         IconOutlinePath: $"{Entry.ResPath}/images/relics/{GetType().Name}.png",
         BigIconPath: $"{Entry.ResPath}/images/relics/{GetType().Name}.png");
 
-    // 战斗开始：召唤幽幽（灵体态），并重置灵压攻击计数。
+    // 战斗开始：召唤幽幽（灵体态），重置灵压攻击计数，并挂载元素系统战斗钩子宿主。
     public override async Task BeforeCombatStart()
     {
         _attacksPlayed = 0;
+        // 元素系统：清空跨战斗静态状态（反应上下文/武器附着栈），并挂载隐藏钩子宿主。
+        ElementCmd.OnCombatStart();
+        await PowerCmd.Apply<ElementSystemHostPower>(new ThrowingPlayerChoiceContext(), Owner.Creature, 1, null, null);
         await YouYouCmd.Summon(new ThrowingPlayerChoiceContext(), Owner, this);
     }
 

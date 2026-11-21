@@ -34,9 +34,6 @@ public sealed class CanHuoHuiBi : ModCardTemplate
         new DynamicVar("LowHpBlock", BaseLowHpBlock)
     ];
 
-    public override CardAssetProfile AssetProfile => new(
-        PortraitPath: $"{Entry.ResPath}/images/cards/{GetType().Name}.png");
-
     protected override HashSet<CardTag> CanonicalTags => new() { CardTag.Defend };
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)

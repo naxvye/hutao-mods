@@ -15,6 +15,8 @@ namespace HuTao.Cards;
 /// 触发逻辑在 HuTaoCmd.ApplyXueMeiXiang 统一施加入口内实现。
 /// 升级：费用 1→0。
 /// </summary>
+// 恢复注册：商店固定生成 1 个能力栏位，卡池无能力牌会导致进商店抛异常卡死；
+// 本能力仅在施加血梅香时抽牌，对反应组测试几乎无干扰。
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class XueMeiHuiXiang : ModCardTemplate
 {
@@ -23,9 +25,6 @@ public sealed class XueMeiHuiXiang : ModCardTemplate
     public XueMeiHuiXiang() : base(BaseEnergyCost, CardType.Power, CardRarity.Uncommon, TargetType.Self, true)
     {
     }
-
-    public override CardAssetProfile AssetProfile => new(
-        PortraitPath: $"{Entry.ResPath}/images/cards/{GetType().Name}.png");
 
     protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HuTaoHoverTips.XueMei];
 

@@ -25,9 +25,6 @@ public sealed class ChongNeng : ModCardTemplate
     // 消耗：打出后进入消耗堆（官方 GetResultLocationForCardPlay 检查该关键词）。
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
-    public override CardAssetProfile AssetProfile => new(
-        PortraitPath: $"{Entry.ResPath}/images/cards/{GetType().Name}.png");
-
     // 自定义关键词（卡面悬停显示词条解释）。
     protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HuTaoHoverTips.ElementalEnergy];
 

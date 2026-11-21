@@ -34,9 +34,6 @@ public sealed class MaiYiSongYi : ModCardTemplate
         new DynamicVar("BonusPercent", BaseBonusPercent)
     ];
 
-    public override CardAssetProfile AssetProfile => new(
-        PortraitPath: $"{Entry.ResPath}/images/cards/{GetType().Name}.png");
-
     // 自定义关键词（卡面悬停显示词条解释）。
     protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HuTaoHoverTips.Atk];
 

@@ -35,9 +35,6 @@ public sealed class MeiYanYuSheng : ModCardTemplate
         new EnergyVar("EnergyAmount", 1)
     ];
 
-    public override CardAssetProfile AssetProfile => new(
-        PortraitPath: $"{Entry.ResPath}/images/cards/{GetType().Name}.png");
-
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
         [HuTaoHoverTips.XueMei, HuTaoHoverTips.ElementalEnergy];
 

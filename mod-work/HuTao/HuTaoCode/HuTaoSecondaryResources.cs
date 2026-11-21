@@ -45,6 +45,21 @@ public static class HuTaoSecondaryResources
         // 胡桃的战斗界面始终显示元素能量（即使处于默认数量）。
         registry.AlwaysShowInCombatUiForCharacter<HuTaoCharacter>(ElementalEnergy.Id, 0);
 
+        // 卡面左上角费用图标（官方"储君"星费同款位置）：
+        // 消耗元素能量的卡牌（安神秘法）在卡面左上角星费槽位置显示单张"满能量"状态图（无数字），
+        // 替代文本描述；无元素能量费用的卡牌自动隐藏；费用不足时图标变红。
+        // 自建节点（ElementalEnergyCardCostUi）：RitsuLib 默认费用 UI 为"单图标+数字"且默认居中，
+        // 不符合"满能量图案、对齐左上角"的视觉要求。
+        registry.RegisterCardUi<MegaCrit.Sts2.Core.Nodes.Cards.NCard, ElementalEnergyCardCostUi>(
+            "elemental_energy_card_cost",
+            factory: _ => new ElementalEnergyCardCostUi(),
+            update: ctx => ctx.Node.Refresh(ctx),
+            options: new NodeAttachmentOptions
+            {
+                Name = "HuTaoElementalEnergyCardCost",
+                Order = 10
+            });
+
         // 在游戏原生能量计数器容器（NCombatUi.%EnergyCounterContainer）旁挂一个
         // 三状态指示器（无/1/2 点元素能量各一张图，不显示数字）。
         // 整体向右偏移 120px，避免与原生能量球重叠。

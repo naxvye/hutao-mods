@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 using HuTao;
+using HuTao.Combat;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -58,17 +59,31 @@ public sealed class XueMeiXiangPower : ModPowerTemplate
             return;
         }
 
-        // 成分明细日志：方便核对 伤害 = ceil(层数 × (基础 + 渗透) × 积势乘数) 的每一环。
-        XueMeiShenTouPower? shenTou = FindPlayerPower<XueMeiShenTouPower>();
-        MeiHuoJiShiPower? jiShi = FindPlayerPower<MeiHuoJiShiPower>();
-        decimal perStack = BaseDamage + (shenTou?.Amount ?? 0);
-        decimal mult = jiShi != null && Amount > jiShi.Amount ? jiShi.DamageMultiplier : 1m;
-        Entry.Logger.Info($"[血梅香] 触发: 目标={Owner.Name} 层数={Amount} 每层={perStack}(基础{BaseDamage}+渗透{shenTou?.Amount ?? 0}) 积势乘数={mult}(阈值{jiShi?.Amount.ToString() ?? "无"}) 伤害={ComputeDamage(Amount)} 消耗={consume}");
-
         // 敌人尚存活时缓存战斗状态（死亡后 Owner.CombatState 会被官方 RemoveCreature 置 null）。
         _combatStateAtTrigger = Owner.CombatState ?? _combatStateAtTrigger;
 
-        await CreatureCmd.Damage(new ThrowingPlayerChoiceContext(), Owner, ComputeDamage(Amount),
+        // 元素反应（附着补充第 3 条 + 用户确认口径）：血梅香每次触发结算伤害时附加 1 层火元素，
+        // 触发蒸发/融化时倍率放大本次血梅香伤害（向上取整）。倍率以 null 作用域记录并立即读取移除。
+        decimal reactionMultiplier = 1m;
+        // 取主玩家生物（胡桃）而非 PlayerCreatures 首个——后者可能命中幽幽等玩家侧召唤物。
+        Creature? playerCreature = (_combatStateAtTrigger ?? Owner.CombatState)?.Players
+            .Select(pl => pl.Creature)
+            .FirstOrDefault(c => c != null && c.IsAlive);
+        if (playerCreature != null && Owner.IsAlive)
+        {
+            await ElementCmd.ApplyElement(new ThrowingPlayerChoiceContext(), playerCreature, Owner,
+                ElementType.Pyro, 1, null, null);
+            reactionMultiplier = ReactionContext.Take(Owner, null);
+        }
+
+        decimal finalDamage = Math.Ceiling(ComputeDamage(Amount) * reactionMultiplier);
+
+        // 成分明细日志：方便核对 伤害 = ceil(层数 × (基础 + 渗透) × 积势乘数 × 反应倍率) 的每一环。
+        XueMeiShenTouPower? shenTou = FindPlayerPower<XueMeiShenTouPower>();
+        MeiHuoJiShiPower? jiShi = FindPlayerPower<MeiHuoJiShiPower>();
+        Entry.Logger.Info($"[血梅香] 触发: 目标={Owner.Name} 层数={Amount} 反应倍率={reactionMultiplier} 伤害={finalDamage} 消耗={consume}");
+
+        await CreatureCmd.Damage(new ThrowingPlayerChoiceContext(), Owner, finalDamage,
             ValueProp.Unblockable | ValueProp.Unpowered, null, null);
 
         // 梅焰余生：血梅香伤害击杀敌人 → 结算奖励。
@@ -125,12 +140,25 @@ public sealed class XueMeiXiangPower : ModPowerTemplate
     }
 
     /// <summary>
-    /// 当前层数下一次触发的伤害（含血梅渗透/梅火积势加成，向上取整）。
-    /// 供 TotalDamageVar 动态求值，与 Trigger 实际结算保持同一公式。
+    /// 当前层数下一次触发的伤害（含血梅渗透/梅火积势加成与元素反应倍率预览，向上取整）。
+    /// 供 TotalDamageVar 动态求值，与 Trigger 实际结算保持同一公式：
+    /// 反应倍率用 TryPreviewReactionMultiplier 模拟"附加 1 层火"（只读、不改状态），与实际结算口径一致。
     /// </summary>
     internal decimal ComputeLiveDamage()
     {
-        return ComputeDamage(Amount);
+        decimal damage = ComputeDamage(Amount);
+        Creature? playerCreature = Owner.CombatState?.Players
+            .Select(pl => pl.Creature)
+            .FirstOrDefault(c => c != null && c.IsAlive);
+        if (playerCreature != null && Owner.IsAlive)
+        {
+            decimal? multiplier = ElementCmd.TryPreviewReactionMultiplier(playerCreature, Owner, ElementType.Pyro, 1);
+            if (multiplier > 1m)
+            {
+                damage = Math.Ceiling(damage * multiplier.Value);
+            }
+        }
+        return damage;
     }
 
     private decimal ComputeDamage(int amount)

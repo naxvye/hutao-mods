@@ -36,9 +36,6 @@ public sealed class FanShi : ModCardTemplate
         new DynamicVar("DieYinDraw", BaseDieYinDraw)
     ];
 
-    public override CardAssetProfile AssetProfile => new(
-        PortraitPath: $"{Entry.ResPath}/images/cards/{GetType().Name}.png");
-
     // 自定义关键词（卡面悬停显示词条解释）。
     protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HuTaoHoverTips.DieYin];
 

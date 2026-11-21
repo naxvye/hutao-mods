@@ -20,9 +20,6 @@ public sealed class LunHui : ModCardTemplate
     {
     }
 
-    public override CardAssetProfile AssetProfile => new(
-        PortraitPath: $"{Entry.ResPath}/images/cards/{GetType().Name}.png");
-
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         // 本牌已离开手牌（打出中），丢弃其余全部手牌再抽回相同数量。
