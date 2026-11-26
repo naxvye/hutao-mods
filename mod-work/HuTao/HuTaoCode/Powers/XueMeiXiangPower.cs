@@ -135,6 +135,11 @@ public sealed class XueMeiXiangPower : ModPowerTemplate
     {
         if (participants.Contains(Owner))
         {
+            // 控梅术：血梅香不再自动触发（立即触发类效果不受影响，2026-11-23 用户确认）。
+            if (FindPlayerPower<KongMeiShuPower>() != null)
+            {
+                return;
+            }
             await Trigger();
         }
     }

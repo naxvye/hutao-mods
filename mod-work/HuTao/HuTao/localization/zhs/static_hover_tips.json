@@ -8,11 +8,11 @@
   "HU_TAO_KEYWORD_DIE_YIN.title": "蝶引",
   "HU_TAO_KEYWORD_DIE_YIN.description": "胡桃的特殊状态。期间根据最大生命值获得一定[gold]攻击力[/gold]，攻击附加[gold]火元素[/gold]；若蝶引于回合结束时到期将清除攻击力。",
   "HU_TAO_KEYWORD_PYRO.title": "火元素",
-  "HU_TAO_KEYWORD_PYRO.description": "与[gold]水元素[/gold]反应触发蒸发：造成1.5倍伤害。\n与[gold]冰元素[/gold]反应触发融化：造成2倍伤害。\n与[gold]雷元素[/gold]反应触发超载：造成8点伤害；若敌人仍有格挡则清除其所有格挡，否则眩晕1回合。",
+  "HU_TAO_KEYWORD_PYRO.description": "与[gold]水元素[/gold]反应触发蒸发：造成1.5倍伤害。\n与[gold]冰元素[/gold]反应触发融化：造成2倍伤害。\n与[gold]雷元素[/gold]反应触发超载：造成3点伤害；若敌人仍有格挡则清除其所有格挡，否则眩晕1回合。",
   "HU_TAO_KEYWORD_HYDRO.title": "水元素",
   "HU_TAO_KEYWORD_HYDRO.description": "与[gold]火元素[/gold]反应触发蒸发：造成2倍伤害。\n与[gold]冰元素[/gold]反应触发冻结：冻结敌人1回合。",
   "HU_TAO_KEYWORD_ELECTRO.title": "雷元素",
-  "HU_TAO_KEYWORD_ELECTRO.description": "与[gold]火元素[/gold]反应触发超载：造成8点伤害；若敌人仍有格挡则清除其所有格挡，否则眩晕1回合。",
+  "HU_TAO_KEYWORD_ELECTRO.description": "与[gold]火元素[/gold]反应触发超载：造成3点伤害；若敌人仍有格挡则清除其所有格挡，否则眩晕1回合。",
   "HU_TAO_KEYWORD_CRYO.title": "冰元素",
   "HU_TAO_KEYWORD_CRYO.description": "与[gold]火元素[/gold]反应触发融化：造成1.5倍伤害。\n与[gold]水元素[/gold]反应触发冻结：冻结敌人1回合。",
   "HU_TAO_KEYWORD_DENDRO.title": "草元素",
@@ -24,7 +24,7 @@
   "HU_TAO_KEYWORD_YU_LIAN_JIAN.title": "雨帘剑",
   "HU_TAO_KEYWORD_YU_LIAN_JIAN.description": "每回合第一张攻击牌造成伤害后附加2层水元素。",
   "HU_TAO_KEYWORD_VAPORIZE.title": "蒸发",
-  "HU_TAO_KEYWORD_VAPORIZE.description": "水元素攻击火附着敌人时造成2倍伤害；火元素攻击水附着敌人时造成1.5倍伤害。",
+  "HU_TAO_KEYWORD_VAPORIZE.description": "水元素攻击火附着敌人时造成2倍伤害。\n火元素攻击水附着敌人时造成1.5倍伤害。",
   "HU_TAO_KEYWORD_MELT.title": "融化",
-  "HU_TAO_KEYWORD_MELT.description": "火元素攻击冰附着敌人时造成2倍伤害；冰元素攻击火附着敌人时造成1.5倍伤害。"
+  "HU_TAO_KEYWORD_MELT.description": "火元素攻击冰附着敌人时造成2倍伤害。\n冰元素攻击火附着敌人时造成1.5倍伤害。"
 }

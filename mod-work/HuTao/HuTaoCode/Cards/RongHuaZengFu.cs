@@ -12,15 +12,16 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace HuTao.Cards;
 
 /// <summary>
-/// 融化增幅：本回合内，火属性伤害触发【融化】时，倍率提升至 {Multiplier}（基础 3）。
-/// 同回合多张打出取最大值不叠加。升级：倍率 3→4。
+/// 融化增幅：本回合内，【融化】反应倍率增加 {Multiplier}（基础 +1）。
+/// 不限方向（2026-11-25 用户确认）：火打冰 2→3（升级 3.5）、冰打火 1.5→2.5（升级 3）。
+/// 可叠加（2026-11-25 用户确认）：重复打出按自身提升量累加（+1→+2→+3→…）。
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class RongHuaZengFu : ModCardTemplate
 {
     private const int BaseEnergyCost = 1;
-    private const decimal BaseMultiplier = 3m;
-    private const decimal UpgradeMultiplierBonus = 1m;
+    private const decimal BaseBonus = 1m;
+    private const decimal UpgradeBonusBy = 0.5m;
 
     public RongHuaZengFu() : base(BaseEnergyCost, CardType.Skill, CardRarity.Rare, TargetType.Self, true)
     {
@@ -28,7 +29,8 @@ public sealed class RongHuaZengFu : ModCardTemplate
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DynamicVar("Multiplier", BaseMultiplier)
+        // ZengFuCardVar：支持小数显示（官方 DynamicVar.ToString 截断为整数）。
+        new ZengFuCardVar(BaseBonus)
     ];
 
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
@@ -40,12 +42,13 @@ public sealed class RongHuaZengFu : ModCardTemplate
             choiceContext, Owner.Creature, 1, null, cardPlay.Card);
         if (power != null)
         {
-            power.Multiplier = DynamicVars["Multiplier"].BaseValue;
+            // 可叠加：累加本卡的倍率提升量（2026-11-25 用户确认，取代旧的"取最大值"口径 D3）。
+            power.Bonus += DynamicVars["Multiplier"].BaseValue;
         }
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Multiplier"].UpgradeValueBy(UpgradeMultiplierBonus);
+        DynamicVars["Multiplier"].UpgradeValueBy(UpgradeBonusBy);
     }
 }

@@ -102,8 +102,10 @@ public sealed class DieYinLaiSheng : ModCardTemplate
             await PowerCmd.Remove(existing);
         }
 
-        // 失去 10% 当前生命（向下取整，至少 1 点）。
+        // 失去 10% 当前生命（向下取整，至少 1 点）；蝶引来生不会把自己扣死：最多扣到剩 1 点生命
+        // （1 血时打出不失血，仅刷新蝶引；该保护仅蝶引来生需要，其他失血卡不加）。
         int hpLoss = Math.Max(1, (int)Math.Floor(creature.CurrentHp * 0.1m));
+        hpLoss = Math.Min(hpLoss, creature.CurrentHp - 1);
         await HuTaoCmd.LoseHpFromCard(choiceContext, Owner, hpLoss, this, cardPlay);
 
         // 攻击力快照：未升级=最大生命 7%；升级后=最大生命 7%~14% 随当前生命插值（满血 7%）。

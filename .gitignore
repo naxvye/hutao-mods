@@ -10,6 +10,9 @@ mod-work/资产/
 # Godot 导入缓存（可重新生成）
 .godot/
 
+# 游戏运行日志
+mod-work/sts2_*.log
+
 # 反编译出的游戏资源（体积过大，可由游戏包重新提取）
 mod-work/Slay the Spire 2/images/
 mod-work/Slay the Spire 2/banks/

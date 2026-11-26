@@ -21,7 +21,7 @@ namespace HuTao.Combat;
 public static class ElementCmd
 {
     /// <summary>超载固定伤害（可被格挡，不吃伤害加成与反应倍率）。</summary>
-    public const decimal OverloadDamage = 8m;
+    public const decimal OverloadDamage = 3m;
 
     /// <summary>结晶每消耗 1 层玩家获得的格挡。</summary>
     public const decimal CrystallizeBlockPerStack = 5m;
@@ -87,6 +87,9 @@ public static class ElementCmd
                 await ConsumeAttached(choiceContext, target, attached, consumeAttached);
                 remaining -= consumeApplied;
 
+                // 血梅印联动：本战斗回合内触发过任意反应即置位（超载/冻结/结晶/扩散/蒸发/融化）。
+                MarkReactionTriggered();
+
                 // 倍率反应：首单位记录倍率（同一 ApplyElement 调用内首次生效，口径 D1）
                 if ((reaction == ElementalReactionType.Vaporize || reaction == ElementalReactionType.Melt) && !multiplierRecorded)
                 {
@@ -100,23 +103,21 @@ public static class ElementCmd
     }
 
     /// <summary>
-    /// 查询反应倍率（含增幅卡加成）。增幅卡仅对火属性伤害（附加元素为火）触发的对应反应生效，
-    /// 同回合多张取最大值不叠加（口径 D3）。
+    /// 查询反应倍率（含增幅卡加成）。**不限方向**（2026-11-25 用户确认）：无论附加元素是火/水/冰，
+    /// 触发对应反应均吃增幅。结算倍率 = 基础倍率 + Power.Bonus 累计提升量
+    /// （基础倍率：水打火 2 / 火打水 1.5 / 火打冰 2 / 冰打火 1.5；
+    /// 蒸发增幅每张 +0.5 起、融化增幅每张 +1 起，升级版各 +0.5）。
     /// </summary>
     public static decimal GetBoostedMultiplier(Creature player, ElementType attached, ElementType applied,
         ElementalReactionType reaction)
     {
         decimal baseMultiplier = ElementalReactionTable.GetBaseMultiplier(attached, applied);
-        if (applied != ElementType.Pyro)
-        {
-            return baseMultiplier;
-        }
         if (reaction == ElementalReactionType.Vaporize)
         {
             ZhengFaZengFuPower? zhengFa = player.GetPower<ZhengFaZengFuPower>();
             if (zhengFa != null)
             {
-                return Math.Max(baseMultiplier, zhengFa.Multiplier);
+                return baseMultiplier + zhengFa.Bonus;
             }
         }
         else if (reaction == ElementalReactionType.Melt)
@@ -124,7 +125,7 @@ public static class ElementCmd
             RongHuaZengFuPower? rongHua = player.GetPower<RongHuaZengFuPower>();
             if (rongHua != null)
             {
-                return Math.Max(baseMultiplier, rongHua.Multiplier);
+                return baseMultiplier + rongHua.Bonus;
             }
         }
         return baseMultiplier;
@@ -139,7 +140,7 @@ public static class ElementCmd
         {
             case ElementalReactionType.Overload:
             {
-                // 超载：先造成 8 点固定伤害（可被格挡）→ 结算后判断：仍有格挡 → 清除格挡；无格挡 → 眩晕 1 回合。
+                // 超载：先造成固定伤害（可被格挡）→ 结算后判断：仍有格挡 → 清除格挡；无格挡 → 眩晕 1 回合。
                 // 固定伤害不吃反应倍率（口径 D6）：抑制倍率查询，且不传 cardPlay。
                 using (ReactionContext.Suppress())
                 {
@@ -346,6 +347,7 @@ public static class ElementCmd
         int dendroStacks = enemy.GetAttachAmount(ElementType.Dendro);
         if (pyroStacks > 0 && dendroStacks > 0)
         {
+            MarkReactionTriggered(); // 血梅印联动：燃烧也算"触发过反应"
             using (ReactionContext.Suppress())
             {
                 await CreatureCmd.Damage(choiceContext, enemy, pyroStacks * dendroStacks * 2, ValueProp.Unpowered, player, null, null);
@@ -387,5 +389,19 @@ public static class ElementCmd
     {
         ReactionContext.Clear();
         ElementInfusionState.Clear();
+        ResetReactionTracker();
     }
+
+    // ---------------------------------------------------------------- 反应触发追踪（血梅印）
+
+    /// <summary>本战斗回合内是否触发过任意元素反应（血梅印"若本回合触发过反应"的条件）。</summary>
+    private static bool _reactionTriggeredThisTurn;
+
+    public static bool HasReactionTriggeredThisTurn => _reactionTriggeredThisTurn;
+
+    /// <summary>置位"本回合触发过反应"（任意反应，含燃烧）。</summary>
+    private static void MarkReactionTriggered() => _reactionTriggeredThisTurn = true;
+
+    /// <summary>重置追踪（战斗开始 / 玩家回合开始——与 Q6 口径一致，"本回合"= 战斗回合）。</summary>
+    public static void ResetReactionTracker() => _reactionTriggeredThisTurn = false;
 }

@@ -8,7 +8,7 @@ namespace HuTao.Combat;
 /// - 卡牌攻击管线：倍率绑定 cardPlay（BeforeAttack 附加时记录，宿主 ModifyDamageMultiplicative 校验匹配后应用，
 ///   AfterAttack 清理）——超载/燃烧等固定伤害不传 cardPlay，校验失败不会误吃倍率（口径 D6）；
 /// - 血梅香等自行结算的固定伤害：以 null 为作用域记录，触发方读取后立即移除（<see cref="Take"/>）。
-/// 固定反应伤害（超载 8 点/燃烧）结算期间通过 <see cref="Suppress"/> 抑制倍率查询，避免误吃 null 作用域倍率。
+/// 固定反应伤害（超载/燃烧）结算期间通过 <see cref="Suppress"/> 抑制倍率查询，避免误吃 null 作用域倍率。
 /// </summary>
 public static class ReactionContext
 {

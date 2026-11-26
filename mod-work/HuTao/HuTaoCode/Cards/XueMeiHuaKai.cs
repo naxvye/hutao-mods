@@ -16,7 +16,7 @@ namespace HuTao.Cards;
 /// <summary>
 /// 血梅花开：造成 {Damage} 点伤害，施加「造成的伤害」层数的【血梅香】
 /// （Q1-A：按实际造成的伤害数值计，被格挡吸收的部分也算——即 DamageResult.TotalDamage）。
-/// 升级：伤害 5→8。
+/// 升级：伤害 5→7。
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class XueMeiHuaKai : ModCardTemplate
@@ -24,7 +24,7 @@ public sealed class XueMeiHuaKai : ModCardTemplate
     private const int BaseEnergyCost = 2;
     private const int BaseDamage = 5;
 
-    public XueMeiHuaKai() : base(BaseEnergyCost, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy, true)
+    public XueMeiHuaKai() : base(BaseEnergyCost, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy, true)
     {
     }
 
@@ -55,6 +55,6 @@ public sealed class XueMeiHuaKai : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(3m);
+        DynamicVars.Damage.UpgradeValueBy(2m);
     }
 }

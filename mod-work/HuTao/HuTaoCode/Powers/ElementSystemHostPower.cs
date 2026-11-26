@@ -215,12 +215,13 @@ public sealed class ElementSystemHostPower : ModPowerTemplate
 
     // ---------------------------------------------------------------- 回合钩子
 
-    /// <summary>玩家回合开始：重置雨帘剑"首次攻击"标志。</summary>
+    /// <summary>玩家回合开始：重置雨帘剑"首次攻击"标志 + 血梅印"本回合触发过反应"追踪。</summary>
     public override Task AfterSideTurnStart(CombatSide side, IReadOnlyList<Creature> participants, ICombatState combatState)
     {
         if (side == CombatSide.Player)
         {
             _yuLianJianTriggeredThisTurn = false;
+            ElementCmd.ResetReactionTracker();
         }
         return Task.CompletedTask;
     }
