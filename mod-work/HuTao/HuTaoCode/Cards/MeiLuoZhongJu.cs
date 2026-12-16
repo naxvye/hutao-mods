@@ -14,12 +14,12 @@ namespace HuTao.Cards;
 /// <summary>
 /// 梅落终局：立即触发所有敌人的全部【血梅香】（Q8-A：每个敌人触发次数 = 其身上层数）。
 /// 本体无直接伤害，按用户确认做成技能牌（表格原标注"攻击"）。
-/// 升级：费用 2→1。
+/// 升级：费用 2→1。（2026-12-13 调整：3/2 → 2/1）
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class MeiLuoZhongJu : ModCardTemplate
 {
-    private const int BaseEnergyCost = 3;
+    private const int BaseEnergyCost = 2;
 
     public MeiLuoZhongJu() : base(BaseEnergyCost, CardType.Skill, CardRarity.Uncommon, TargetType.AllEnemies, true)
     {

@@ -15,7 +15,7 @@ namespace HuTao.Cards;
 
 /// <summary>
 /// 往生秘传枪法：造成 5 点伤害；
-/// 若你处于蝶引状态，追加 {AtkPercent}% 攻击力的伤害。
+/// 若你处于蝶引状态，追加 {AtkPercent}% 攻击力的伤害（基础 50%，升级 80%——2026-12-13 调整，原升级 100%）。
 /// 蝶引加成通过 ModifyDamageAdditive 接入游戏原生伤害管线，
 /// 卡面预览（DamageVar）与实际伤害（CreatureCmd）自动应用同一加成与易伤/减伤修正。
 /// </summary>
@@ -26,9 +26,9 @@ public sealed class WangShengMiChuanQiangFa : ModCardTemplate
     private const int BaseEnergyCost = 1;
     private const int BaseDamage = 5;
 
-    // 追加比例（%）：基础 50%，升级 100%。
+    // 追加比例（%）：基础 50%，升级 80%。
     private const decimal BaseAtkPercent = 50m;
-    private const decimal UpgradeAtkPercentBonus = 50m;
+    private const decimal UpgradeAtkPercentBonus = 30m;
 
     public WangShengMiChuanQiangFa() : base(BaseEnergyCost, CardType.Attack, CardRarity.Basic, TargetType.AnyEnemy, true)
     {

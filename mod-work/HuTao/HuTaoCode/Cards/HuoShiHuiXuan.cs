@@ -12,16 +12,16 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace HuTao.Cards;
 
 /// <summary>
-/// 火势回旋：对所有敌人造成 {Damage} 点伤害 3 次。
+/// 火势回旋：对所有敌人造成 {Damage} 点伤害 4 次。（2026-12-08 调整：罕见→普通；2026-12-13 调整：4伤×4段，升级只加段数）
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class HuoShiHuiXuan : ModCardTemplate
 {
     private const int BaseEnergyCost = 2;
     private const int BaseDamage = 4;
-    private const decimal BaseHitCount = 3m;
+    private const decimal BaseHitCount = 4m;
 
-    public HuoShiHuiXuan() : base(BaseEnergyCost, CardType.Attack, CardRarity.Uncommon, TargetType.AllEnemies, true)
+    public HuoShiHuiXuan() : base(BaseEnergyCost, CardType.Attack, CardRarity.Common, TargetType.AllEnemies, true)
     {
     }
 
@@ -43,7 +43,7 @@ public sealed class HuoShiHuiXuan : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(1m);
+        // 升级只加段数（4→5），伤害不变。
         DynamicVars["HitCount"].UpgradeValueBy(1m);
     }
 }

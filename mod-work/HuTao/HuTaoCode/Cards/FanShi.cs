@@ -12,19 +12,20 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace HuTao.Cards;
 
 /// <summary>
-/// 反噬：失去 {HpLoss} 点生命，获得 1 点能量；
-/// 若处于蝶引状态，额外抽 1 张牌。
+/// 反噬：失去 {HpLoss} 点生命，获得 2 点能量；
+/// 若处于蝶引状态，额外抽 1 张牌（升级 2 张）。
 /// 失血走 HuTaoCmd.LoseHpFromCard 统一入口（自动触发幽幽成长）。
+/// （2026-12-13 调整：能量 1→2；升级失血 3→2，原为 3→1。）
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class FanShi : ModCardTemplate
 {
     private const int BaseEnergyCost = 0;
     private const decimal BaseHpLoss = 3m;
-    private const decimal UpgradeHpLossDelta = -2m;
+    private const decimal UpgradeHpLossDelta = -1m;
     private const decimal BaseDieYinDraw = 1m;
     private const decimal UpgradeDieYinDrawBonus = 1m;
-    private const int EnergyGain = 1;
+    private const int EnergyGain = 2;
 
     public FanShi() : base(BaseEnergyCost, CardType.Skill, CardRarity.Common, TargetType.Self, true)
     {

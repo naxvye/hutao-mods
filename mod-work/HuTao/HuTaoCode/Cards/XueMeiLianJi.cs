@@ -16,13 +16,13 @@ namespace HuTao.Cards;
 /// <summary>
 /// 血梅连击：造成 {Damage} 点伤害 {HitCount} 次，每次命中施加 1 层【血梅香】。
 /// 逐段独立结算（每段命中后施加），目标死亡即中断。
-/// 升级：每次伤害 2→3，段数 3→4。
+/// 升级：段数 3→4（2026-12-05 基础伤害 2→4，升级不再提升伤害）。
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class XueMeiLianJi : ModCardTemplate
 {
     private const int BaseEnergyCost = 2;
-    private const int BaseDamage = 2;
+    private const int BaseDamage = 4;
     private const decimal BaseHitCount = 3m;
 
     public XueMeiLianJi() : base(BaseEnergyCost, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy, true)
@@ -63,7 +63,6 @@ public sealed class XueMeiLianJi : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(1m);
         DynamicVars["HitCount"].UpgradeValueBy(1m);
     }
 }

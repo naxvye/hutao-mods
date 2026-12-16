@@ -10,13 +10,14 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace HuTao.Cards;
 
 /// <summary>
-/// 充能：获得 1 点元素能量，抽 1 张牌。消耗。
-/// 升级：费用 1→0，抽牌 1→2（去掉原版能量句）。
+/// 充能：获得 1 点元素能量，抽 2 张牌。消耗。
+/// 升级：费用 1→0（2026-12-13 调整：基础抽牌 1→2，升级只降费）。
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class ChongNeng : ModCardTemplate
 {
     private const int BaseEnergyCost = 1;
+    private const int DrawCount = 2;
 
     public ChongNeng() : base(BaseEnergyCost, CardType.Skill, CardRarity.Common, TargetType.Self, true)
     {
@@ -31,7 +32,7 @@ public sealed class ChongNeng : ModCardTemplate
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await SecondaryResourceCmd.Gain(Owner, HuTaoSecondaryResources.ElementalEnergy.Id, 1, source: this);
-        await CardPileCmd.Draw(choiceContext, CurrentUpgradeLevel > 0 ? 2 : 1, Owner);
+        await CardPileCmd.Draw(choiceContext, DrawCount, Owner);
     }
 
     protected override void OnUpgrade()

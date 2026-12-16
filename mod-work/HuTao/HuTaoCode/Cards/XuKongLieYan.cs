@@ -14,15 +14,16 @@ namespace HuTao.Cards;
 
 /// <summary>
 /// 虚空烈焰：获得 {Strength} 点力量（官方 StrengthPower，攻击牌伤害 +1/点）；
-/// 若处于蝶引状态，额外获得 4 点攻击力。
-/// 升级：力量 2→3，费用 2→1。
+/// 若处于蝶引状态，额外获得 {AtkGain} 点攻击力。
+/// 升级：力量 2→3，攻击力 4→6。（2026-12-14 调整：基础力量 3→2；升级力量 +1（变 3）；攻击力不变）
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class XuKongLieYan : ModCardTemplate
 {
     private const int BaseEnergyCost = 2;
     private const decimal BaseStrength = 2m;
-    private const int DieYinAtkGain = 4;
+    private const decimal BaseDieYinAtkGain = 4m;
+    private const decimal UpgradeAtkGainBonus = 2m;
 
     public XuKongLieYan() : base(BaseEnergyCost, CardType.Power, CardRarity.Rare, TargetType.Self, true)
     {
@@ -30,7 +31,8 @@ public sealed class XuKongLieYan : ModCardTemplate
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DynamicVar("Strength", BaseStrength)
+        new DynamicVar("Strength", BaseStrength),
+        new DynamicVar("AtkGain", BaseDieYinAtkGain)
     ];
 
     // 自定义关键词（卡面悬停显示词条解释）。
@@ -44,13 +46,14 @@ public sealed class XuKongLieYan : ModCardTemplate
         await PowerCmd.Apply<StrengthPower>(choiceContext, creature, strength, creature, cardPlay.Card);
         if (creature.GetPower<DieYinPower>() != null)
         {
-            await PowerCmd.Apply<HuTaoAtkPower>(choiceContext, creature, HuTaoCmd.BoostCardGain(creature, DieYinAtkGain), creature, cardPlay.Card);
+            int atkGain = HuTaoCmd.BoostCardGain(creature, (int)DynamicVars["AtkGain"].BaseValue);
+            await PowerCmd.Apply<HuTaoAtkPower>(choiceContext, creature, atkGain, creature, cardPlay.Card);
         }
     }
 
     protected override void OnUpgrade()
     {
         DynamicVars["Strength"].UpgradeValueBy(1m);
-        EnergyCost.UpgradeBy(-1);
+        DynamicVars["AtkGain"].UpgradeValueBy(UpgradeAtkGainBonus);
     }
 }

@@ -50,9 +50,10 @@ public sealed class ZengFuCardVar : DynamicVar
 }
 
 /// <summary>
-/// 蒸发增幅（玩家侧，本回合）：蒸发反应倍率增加 Bonus（基础 +0.5，升级 +1）。
+/// 蒸发增幅（玩家侧，整场战斗）：蒸发反应倍率增加 Bonus（基础 +0.5，升级 +1）。
 /// 不限方向、可叠加（2026-11-25 用户确认）：每张按自身提升量累加（+0.5→+1→+1.5→…），
 /// 由 ElementCmd.GetBoostedMultiplier 以"基础倍率 + 累计提升量"结算。
+/// 2026-12-16 调整：卡牌改为能力牌，不再限制本回合内（删除回合结束移除逻辑，效果持续整场）。
 /// 实际倍率应用在 ElementCmd 结算反应时写入，本 Power 仅作为数值载体。
 /// </summary>
 [RegisterPower]
@@ -71,20 +72,12 @@ public sealed class ZhengFaZengFuPower : ModPowerTemplate, ZengFuMultiplierProvi
     [
         new ZengFuMultiplierVar(2m)
     ];
-
-    /// <summary>本回合生效：玩家回合结束时移除整个 Power（叠加后 Counter 有多层，不能用 TickDownDuration，否则会持续多回合）。</summary>
-    public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
-    {
-        if (side == CombatSide.Player && participants.Contains(Owner))
-        {
-            await PowerCmd.Remove(this);
-        }
-    }
 }
 
 /// <summary>
-/// 融化增幅（玩家侧，本回合）：融化反应倍率增加 Bonus（基础 +1，升级 +1.5）。
+/// 融化增幅（玩家侧，整场战斗）：融化反应倍率增加 Bonus（基础 +1，升级 +1.5）。
 /// 不限方向、可叠加（2026-11-25 用户确认）：每张按自身提升量累加（+1→+2→+3→…）。
+/// 2026-12-16 调整：卡牌改为能力牌，不再限制本回合内（删除回合结束移除逻辑，效果持续整场）。
 /// </summary>
 [RegisterPower]
 public sealed class RongHuaZengFuPower : ModPowerTemplate, ZengFuMultiplierProvider
@@ -102,13 +95,4 @@ public sealed class RongHuaZengFuPower : ModPowerTemplate, ZengFuMultiplierProvi
     [
         new ZengFuMultiplierVar(3m)
     ];
-
-    /// <summary>本回合生效：玩家回合结束时移除整个 Power（叠加后 Counter 有多层，不能用 TickDownDuration，否则会持续多回合）。</summary>
-    public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
-    {
-        if (side == CombatSide.Player && participants.Contains(Owner))
-        {
-            await PowerCmd.Remove(this);
-        }
-    }
 }

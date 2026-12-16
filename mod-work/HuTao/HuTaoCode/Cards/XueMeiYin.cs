@@ -24,7 +24,7 @@ public sealed class XueMeiYin : ModCardTemplate
 {
     private const int BaseEnergyCost = 1;
     private const int BaseStacks = 1;
-    private const int BaseDrawCount = 1;
+    private const int BaseDrawCount = 2;
     private const int ReactionEnergyGain = 1;
 
     public XueMeiYin() : base(BaseEnergyCost, CardType.Skill, CardRarity.Common, TargetType.AllEnemies, true)

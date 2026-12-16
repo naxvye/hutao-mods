@@ -85,7 +85,11 @@ public static class HuTaoCmd
         {
             return;
         }
-        await PowerCmd.Apply<XueMeiXiangPower>(choiceContext, target, stacks, source != null ? player.Creature : null, cardPlay?.Card);
+        // 施加者/卡牌来源以 cardPlay 为准（官方不安之灯 UnsettlingLamp 等遗物要求
+        // applier == 玩家生物 且 cardSource != null 才把本次施加记为"卡牌施加的负面状态"；
+        // 旧实现依赖 source 参数，多数卡牌传 null 导致 applier=null，遗物检测不到、无法翻倍）。
+        await PowerCmd.Apply<XueMeiXiangPower>(choiceContext, target, stacks,
+            cardPlay?.Card != null ? player.Creature : null, cardPlay?.Card);
         // 血梅回响：每次施加动作按回响层数抽牌（打出两张回响 = 每次施加抽 2 张）。
         int drawCount = player.Creature.GetPower<XueMeiHuiXiangPower>()?.Amount ?? 0;
         if (drawCount > 0)

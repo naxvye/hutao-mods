@@ -12,7 +12,8 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace HuTao.Cards;
 
 /// <summary>
-/// 血梅催化（稀有技能，消耗）：施加 2 层血梅香，使目标血梅香层数翻倍，并立即触发一次血梅香。
+/// 血梅催化（稀有技能）：施加 2 层血梅香，使目标血梅香层数翻倍，并立即触发一次血梅香。
+/// （2026-12-13 调整：去掉消耗。）
 /// 先施加 2 层再翻倍（2026-11-23 用户确认：目标 4 层 → 4+2=6 → 12 层），翻倍后再立即触发
 /// （2026-11-26 用户确认，触发出翻倍后的大数值；触发消耗 1 层）。
 /// 翻倍环节走 PowerCmd.Apply 直接加等量层数，不经过 HuTaoCmd.ApplyXueMeiXiang，
@@ -29,9 +30,6 @@ public sealed class XueMeiCuiHua : ModCardTemplate
     public XueMeiCuiHua() : base(BaseEnergyCost, CardType.Skill, CardRarity.Rare, TargetType.AnyEnemy, true)
     {
     }
-
-    // 消耗：打出后进入消耗堆。
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("Stacks", (decimal)BaseStacks)];
 

@@ -13,7 +13,8 @@ namespace HuTao.Cards;
 
 /// <summary>
 /// 焚身步法：获得 {Block} 点格挡；
-/// 若处于蝶引状态，获得 2 点攻击力（持续到战斗结束，蝶引结束不回收）。
+/// 若处于蝶引状态，获得 3 点攻击力（持续到战斗结束，蝶引结束不回收）。
+/// （2026-12-13 调整：蝶引攻击力 2→3，升级 3→4。）
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class FenShenBuFa : ModCardTemplate
@@ -21,7 +22,7 @@ public sealed class FenShenBuFa : ModCardTemplate
     private const int BaseEnergyCost = 1;
     private const decimal BaseBlock = 6m;
     private const decimal UpgradeBlockBonus = 3m;
-    private const decimal BaseDieYinAtkGain = 2m;
+    private const decimal BaseDieYinAtkGain = 3m;
     private const decimal UpgradeAtkGainBonus = 1m;
 
     public override bool GainsBlock => true;

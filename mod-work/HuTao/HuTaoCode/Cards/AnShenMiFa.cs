@@ -120,7 +120,17 @@ public sealed class AnShenMiFa : ModCardTemplate, ISelfElementAttack
         int heal = (int)Math.Floor(healBase * (lowHp ? LowHpHealRatio : HealRatio));
         if (heal > 0)
         {
-            await CreatureCmd.Heal(creature, heal, playAnim: true);
+            // 最后一击（无存活敌人）结束战斗时，后续命令会被回合结束流程取消（同梅焰余生 2026-11-05 实测，
+            // 用户实测斩杀收尾时回血丢失）——改用 HealInternal 纯写入补发（无动画，保证生效）。
+            bool combatEnding = !CombatState!.Enemies.Any(enemy => enemy.IsAlive);
+            if (combatEnding)
+            {
+                creature.HealInternal(heal);
+            }
+            else
+            {
+                await CreatureCmd.Heal(creature, heal, playAnim: true);
+            }
         }
     }
 

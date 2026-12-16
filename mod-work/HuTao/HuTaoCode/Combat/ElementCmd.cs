@@ -49,7 +49,7 @@ public static class ElementCmd
         int remaining = await ResolveReactions(choiceContext, player, target, element, stacks, cardSource, cardPlay, swirlDamageBase);
         if (element.IsAttachable() && remaining > 0 && target.IsAlive)
         {
-            await AddStacks(choiceContext, target, element, remaining);
+            await AddStacks(choiceContext, target, element, remaining, player, cardPlay?.Card);
         }
     }
 
@@ -273,10 +273,69 @@ public static class ElementCmd
         return null;
     }
 
+    /// <summary>
+    /// 逐段武器附着倍率模拟（2026-12-13 改版）：武器附着改为「每段伤害附加 1 层」，每段伤害前判定该段
+    /// 是否触发蒸发/融化（倍率只作用于该段伤害），伤害结算后再附着。
+    /// 按「逐段附加 1 层」的口径模拟 hitCount 段的倍率序列——每段附加量只有 1 层，最多结算一个反应单位
+    /// （冻结等附加消耗 2 层的反应：层数不足照样触发，1 层附加量全额消耗）。
+    /// 各段消耗在本地副本上累计，与 AfterAttack 逐段补加 1 层的实际结算轨迹一致。
+    /// </summary>
+    public static List<decimal> SimulateInfusionSequence(Creature player, Creature target, ElementType applied, int hitCount)
+    {
+        var multipliers = new List<decimal>();
+        if (applied == ElementType.None || !applied.IsAttachable() || hitCount <= 0)
+        {
+            for (int i = 0; i < Math.Max(0, hitCount); i++)
+            {
+                multipliers.Add(1m);
+            }
+            return multipliers;
+        }
+
+        // 附着层数本地副本：各段消耗累计（同元素附加直接叠加无反应，不占附加量）。
+        Dictionary<ElementType, int> attachedRemaining = new();
+        foreach (ElementType element in ElementTypes.AttachablePriority)
+        {
+            attachedRemaining[element] = target.GetAttachAmount(element);
+        }
+
+        for (int hit = 0; hit < hitCount; hit++)
+        {
+            decimal multiplier = 1m;
+            foreach (ElementType attached in ElementTypes.AttachablePriority)
+            {
+                if (attachedRemaining[attached] <= 0 || attached == applied)
+                {
+                    continue;
+                }
+                ElementalReactionType reaction = ElementalReactionTable.Get(attached, applied);
+                if (reaction is ElementalReactionType.None or ElementalReactionType.Coexist)
+                {
+                    continue;
+                }
+                int consumeAttached = Math.Min(ElementalReactionTable.GetAttachedCost(reaction, attached), attachedRemaining[attached]);
+                attachedRemaining[attached] -= consumeAttached;
+                if ((reaction is ElementalReactionType.Vaporize or ElementalReactionType.Melt) && multiplier == 1m)
+                {
+                    multiplier = GetBoostedMultiplier(player, attached, applied, reaction);
+                }
+                break; // 1 层附加量只结算一个反应单位（与 ApplyElement(…, 1) 一致）
+            }
+            multipliers.Add(multiplier);
+        }
+        return multipliers;
+    }
+
     // ---------------------------------------------------------------- 附着层数操作
 
     /// <summary>为目标叠加元素附着层数（无则注册对应 Power）。</summary>
-    public static async Task AddStacks(PlayerChoiceContext choiceContext, Creature target, ElementType element, int stacks)
+    /// <remarks>
+    /// applier/cardSource 用于官方遗物管线（不安之灯 UnsettlingLamp 翻倍"首次由卡牌施加的负面状态"：
+    /// 要求 applier == 玩家生物 且 cardSource != null，否则施加动作对遗物不可见）。非卡牌来源（血梅香
+    /// 触发时附带元素、武器附加等）保持 null，不参与遗物判定。
+    /// </remarks>
+    public static async Task AddStacks(PlayerChoiceContext choiceContext, Creature target, ElementType element, int stacks,
+        Creature? applier = null, CardModel? cardSource = null)
     {
         if (!element.IsAttachable() || stacks <= 0 || !target.IsAlive)
         {
@@ -285,19 +344,19 @@ public static class ElementCmd
         switch (element)
         {
             case ElementType.Pyro:
-                await PowerCmd.Apply<PyroPower>(choiceContext, target, stacks, null, null);
+                await PowerCmd.Apply<PyroPower>(choiceContext, target, stacks, applier, cardSource);
                 break;
             case ElementType.Hydro:
-                await PowerCmd.Apply<HydroPower>(choiceContext, target, stacks, null, null);
+                await PowerCmd.Apply<HydroPower>(choiceContext, target, stacks, applier, cardSource);
                 break;
             case ElementType.Electro:
-                await PowerCmd.Apply<ElectroPower>(choiceContext, target, stacks, null, null);
+                await PowerCmd.Apply<ElectroPower>(choiceContext, target, stacks, applier, cardSource);
                 break;
             case ElementType.Cryo:
-                await PowerCmd.Apply<CryoPower>(choiceContext, target, stacks, null, null);
+                await PowerCmd.Apply<CryoPower>(choiceContext, target, stacks, applier, cardSource);
                 break;
             case ElementType.Dendro:
-                await PowerCmd.Apply<DendroPower>(choiceContext, target, stacks, null, null);
+                await PowerCmd.Apply<DendroPower>(choiceContext, target, stacks, applier, cardSource);
                 break;
         }
     }

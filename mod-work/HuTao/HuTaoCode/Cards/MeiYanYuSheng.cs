@@ -12,17 +12,18 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace HuTao.Cards;
 
 /// <summary>
-/// 梅焰余生：本回合内敌人因【血梅香】伤害死亡时<b>立即</b>获得 {MaxHpGain} 点生命上限、
-/// 下回合 {EnergyAmount} 点能量、1 点元素能量，并抽 1 张牌
-/// （2026-11-04 调整：回复生命 → 增加生命上限；奖励改为击杀瞬间结算，最后一击结束战斗也生效）。
+/// 梅焰余生：本回合[gold]血梅香[/gold]造成斩杀（击杀敌人）时，永久获得 {MaxHpGain} 点生命上限。
+/// （2026-12-13 全量改版：删除能量/元素能量/抽牌奖励，只保留永久生命上限 6/10；
+/// 回合口径不变——含随后敌人回合开始血梅香跳伤的击杀。）
 /// 击杀回调与奖励结算在 MeiYanYuShengPower.OnXueMeiXiangKill 内。
-/// 升级：生命上限 4→6，能量 1→2。
+/// 升级：生命上限 6→10。
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class MeiYanYuSheng : ModCardTemplate
 {
     private const int BaseEnergyCost = 1;
-    private const decimal BaseMaxHpGain = 4m;
+    private const decimal BaseMaxHpGain = 6m;
+    private const decimal UpgradeMaxHpBonus = 4m;
 
     public MeiYanYuSheng() : base(BaseEnergyCost, CardType.Skill, CardRarity.Uncommon, TargetType.Self, true)
     {
@@ -30,24 +31,21 @@ public sealed class MeiYanYuSheng : ModCardTemplate
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DynamicVar("MaxHpGain", BaseMaxHpGain),
-        // EnergyVar：供 {EnergyAmount:energyIcons()} 渲染能量图标（1/2 个图标），PreviewValue 随升级跟随 BaseValue。
-        new EnergyVar("EnergyAmount", 1)
+        new DynamicVar("MaxHpGain", BaseMaxHpGain)
     ];
 
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
-        [HuTaoHoverTips.XueMei, HuTaoHoverTips.ElementalEnergy];
+        [HuTaoHoverTips.XueMei, HuTaoHoverTips.ZhanSha];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        // Power Amount：1（基础）/ 2（升级）；生命上限 = 2+2×Amount，能量 = Amount。
+        // Power Amount：1（基础：生命上限 6）/ 2（升级：10）。
         int amount = CurrentUpgradeLevel > 0 ? 2 : 1;
         await PowerCmd.Apply<MeiYanYuShengPower>(choiceContext, Owner.Creature, amount, Owner.Creature, cardPlay.Card);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars["MaxHpGain"].UpgradeValueBy(2m);
-        DynamicVars["EnergyAmount"].UpgradeValueBy(1m);
+        DynamicVars["MaxHpGain"].UpgradeValueBy(UpgradeMaxHpBonus);
     }
 }

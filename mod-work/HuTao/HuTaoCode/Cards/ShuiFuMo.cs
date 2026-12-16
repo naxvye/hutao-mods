@@ -13,14 +13,14 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace HuTao.Cards;
 
 /// <summary>
-/// 水附魔：攻击附加水附着 {Duration} 回合。
+/// 水附魔：攻击的每段伤害附加1层水附着（2026-12-13 费用 1→0）。
 /// 后触发的附着覆盖先触发的；来源到期后自动恢复先前附着（ElementInfusionState 双向覆盖栈）。
 /// 升级：2 回合 → 3 回合。
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class ShuiFuMo : ModCardTemplate
 {
-    private const int BaseEnergyCost = 1;
+    private const int BaseEnergyCost = 0;
     private const decimal BaseDuration = 2m;
     private const decimal UpgradeDurationBonus = 1m;
 

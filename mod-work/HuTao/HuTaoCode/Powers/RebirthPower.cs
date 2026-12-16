@@ -12,8 +12,11 @@ namespace HuTao.Powers;
 
 /// <summary>
 /// 转世（能力「转世」的载体，挂在玩家身上的可见 buff）：
-/// 每回合玩家首次造成伤害时，额外获得等量格挡（伤害照常生效）。
-/// 仅统计玩家自己造成的伤害（dealer == Owner），血梅香反弹、幽幽相关等不计。
+/// 每回合玩家首次造成伤害时，额外获得 等量×层数 格挡（伤害照常生效）。
+/// 可叠加（2026-11-30 用户确认）：层数为倍数，首次伤害一次性按全部层数转化——
+/// 两层转世 → 首次 7 点伤害获得 14 点格挡，而非分两次各转一层。
+/// 仅统计玩家自己造成的伤害（dealer == Owner），血梅香反弹、幽幽相关等不计；
+/// 对自己（target == Owner）的伤害不计入"首次造成伤害"（2026-12-13 用户确认，如腐化附魔自伤）。
 /// </summary>
 [RegisterPower]
 public sealed class RebirthPower : ModPowerTemplate
@@ -38,7 +41,7 @@ public sealed class RebirthPower : ModPowerTemplate
 
     public override async Task AfterDamageGiven(PlayerChoiceContext choiceContext, Creature? dealer, DamageResult results, ValueProp props, Creature target, CardModel? cardSource)
     {
-        if (_usedThisTurn || dealer == null || dealer != Owner)
+        if (_usedThisTurn || dealer == null || dealer != Owner || target == Owner)
         {
             return;
         }
@@ -48,6 +51,6 @@ public sealed class RebirthPower : ModPowerTemplate
             return;
         }
         _usedThisTurn = true;
-        await CreatureCmd.GainBlock(Owner, totalDamage, ValueProp.Move, null);
+        await CreatureCmd.GainBlock(Owner, totalDamage * Amount, ValueProp.Move, null);
     }
 }

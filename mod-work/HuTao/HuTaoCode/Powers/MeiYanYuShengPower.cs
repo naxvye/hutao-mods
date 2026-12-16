@@ -2,12 +2,10 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
-using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Rooms;
 using HuTao;
-using STS2RitsuLib.Combat.SecondaryResources;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -16,16 +14,13 @@ namespace HuTao.Powers;
 /// <summary>
 /// 梅焰余生（技能「梅焰余生」的一次性效果载体，挂在玩家身上的临时 buff）：
 /// 打出后生效一个战斗回合窗口（含随后的敌人回合开始自动触发），
-/// 窗口内有敌人因【血梅香】伤害死亡时结算奖励：
-/// 获得 {MaxHpGain} 点生命上限（跨战斗持久）、下一回合 +{EnergyAmount} 能量
-/// （官方 <see cref="EnergyNextTurnPower"/>，经 AfterEnergyReset 钩子发放，不受回合开始能量重置影响）、
-/// 1 点元素能量并抽 1 张牌。
+/// 窗口内[gold]血梅香[/gold]造成斩杀（击杀敌人）时结算奖励：永久获得 {MaxHpGain} 点生命上限。
+/// （2026-12-13 全量改版：删除能量/元素能量/抽牌奖励，只保留生命上限。）
 /// 2026-11-05 调整：最后一击（战斗即将结束）时后续命令会被回合结束流程取消，实测奖励丢失——
-/// 改为只置标记（纯字段写入，不可被取消），在 <see cref="AfterCombatEnd"/> 战斗结束钩子内补发生命上限与元素能量
-/// （下回合能量与抽牌在战斗结束时无意义，省略）。
+/// 改为只置标记（纯字段写入，不可被取消），在 <see cref="AfterCombatEnd"/> 战斗结束钩子内补发生命上限。
 /// 窗口结束后（下一玩家回合开始）移除自身，技能效果不常驻能力栏。
 /// 击杀回调由 <see cref="XueMeiXiangPower.Trigger"/> 调用 <see cref="OnXueMeiXiangKill"/>。
-/// Amount：1（基础）/ 2（升级）——生命上限 = 2+2×Amount（4/6），能量 = Amount（1/2）。
+/// Amount：1（基础：生命上限 6）/ 2（升级：10）。
 /// 可叠加（2026-11-07）：Instanced 模式，每次打出生成独立实例、各发一份奖励；
 /// 叠加只增加奖励份数，不会把层数顶成升级数值。
 /// </summary>
@@ -43,8 +38,7 @@ public sealed class MeiYanYuShengPower : ModPowerTemplate
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new MaxHpGainVar(),
-        new EnergyAmountVar()
+        new MaxHpGainVar()
     ];
 
     /// <summary>最后一击待结算标记：战斗即将结束时命令会被取消，仅置标记，战斗结束钩子内补发。</summary>
@@ -61,32 +55,12 @@ public sealed class MeiYanYuShengPower : ModPowerTemplate
     /// </summary>
     public async Task OnXueMeiXiangKill()
     {
-        int maxHpGain = 2 + 2 * Amount;
+        int maxHpGain = Amount >= 2 ? 10 : 6;
         await CreatureCmd.GainMaxHp(Owner, maxHpGain);
-        if (Owner.Player == null)
-        {
-            return;
-        }
-        await SecondaryResourceCmd.Gain(Owner.Player, HuTaoSecondaryResources.ElementalEnergy.Id, 1, source: this);
-        await PowerCmd.Apply<EnergyNextTurnPower>(new ThrowingPlayerChoiceContext(), Owner, Amount, Owner, null);
-        // 抽牌可能触发洗牌，洗牌会唤起原版策略（Stratagem）等需要打开选牌 UI 的钩子。
-        // 敌人回合内（血梅香在敌方回合开始时跳伤击杀）无法打开玩家选牌 UI，
-        // ThrowingPlayerChoiceContext 会抛 NotImplementedException 导致回合循环死亡、战斗卡死
-        // （2026-11-07 实测：血梅香连杀两怪后卡死，堆栈为 StratagemPower.AfterShuffle →
-        // ThrowingPlayerChoiceContext.SignalPlayerChoiceBegun）。因此非玩家回合改为挂
-        // DrawCardsNextTurnPower 延迟到下回合开始抽。
-        if (Owner.CombatState?.CurrentSide == CombatSide.Player)
-        {
-            await CardPileCmd.Draw(new ThrowingPlayerChoiceContext(), 1, Owner.Player);
-        }
-        else
-        {
-            await PowerCmd.Apply<DrawCardsNextTurnPower>(new ThrowingPlayerChoiceContext(), Owner, 1, Owner, null);
-        }
     }
 
     /// <summary>
-    /// 最后一击结束战斗的补发结算：生命上限（跨战斗持久）与元素能量。下回合能量与抽牌在战斗结束时无意义。
+    /// 最后一击结束战斗的补发结算：永久生命上限（跨战斗持久）。
     /// </summary>
     public override async Task AfterCombatEnd(CombatRoom room)
     {
@@ -95,11 +69,7 @@ public sealed class MeiYanYuShengPower : ModPowerTemplate
             return;
         }
         _pendingLastKillReward = false;
-        await CreatureCmd.GainMaxHp(Owner, 2 + 2 * Amount);
-        if (Owner.Player != null)
-        {
-            await SecondaryResourceCmd.Gain(Owner.Player, HuTaoSecondaryResources.ElementalEnergy.Id, 1, source: this);
-        }
+        await CreatureCmd.GainMaxHp(Owner, Amount >= 2 ? 10 : 6);
         // 保险清理：确保 Power 不残留到下一场战斗（击杀结束战斗时窗口移除钩子不会触发）。
         if (Owner.GetPower<MeiYanYuShengPower>() != null)
         {
@@ -117,34 +87,14 @@ public sealed class MeiYanYuShengPower : ModPowerTemplate
         return Task.CompletedTask;
     }
 
-    /// <summary>生命上限获取量（2+2×Amount → 4/6），tooltip 双路径求值（同血梅香 TotalDamageVar 模式）。</summary>
+    /// <summary>生命上限获取量（Amount → 6/10，2026-12-13 改版），tooltip 双路径求值（同血梅香 TotalDamageVar 模式）。</summary>
     private sealed class MaxHpGainVar : DynamicVar
     {
-        public MaxHpGainVar() : base("MaxHpGain", 4m)
+        public MaxHpGainVar() : base("MaxHpGain", 6m)
         {
         }
 
-        private decimal LiveValue => _owner is MeiYanYuShengPower power ? 2 + 2 * power.Amount : BaseValue;
-
-        public override string ToString()
-        {
-            return ((int)LiveValue).ToString();
-        }
-
-        protected override decimal GetBaseValueForIConvertible()
-        {
-            return LiveValue;
-        }
-    }
-
-    /// <summary>下一回合能量数（Amount → 1/2），tooltip 双路径求值。</summary>
-    private sealed class EnergyAmountVar : DynamicVar
-    {
-        public EnergyAmountVar() : base("EnergyAmount", 1m)
-        {
-        }
-
-        private decimal LiveValue => _owner is MeiYanYuShengPower power ? power.Amount : BaseValue;
+        private decimal LiveValue => _owner is MeiYanYuShengPower power ? (power.Amount >= 2 ? 10m : 6m) : BaseValue;
 
         public override string ToString()
         {

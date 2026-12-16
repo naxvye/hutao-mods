@@ -11,16 +11,17 @@ namespace HuTao.Cards;
 
 /// <summary>
 /// 残火回避：获得 {Block} 点格挡；
-/// 若生命值低于等于 50%，额外获得 10 点格挡。
+/// 若生命值低于等于 50%，额外获得 8 点格挡。
+/// （2026-12-13 调整：4+10 → 6+8；升级 6+13 → 8+10。）
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class CanHuoHuiBi : ModCardTemplate
 {
     private const int BaseEnergyCost = 1;
-    private const decimal BaseBlock = 4m;
+    private const decimal BaseBlock = 6m;
     private const decimal UpgradeBlockBonus = 2m;
-    private const decimal BaseLowHpBlock = 10m;
-    private const decimal UpgradeLowHpBlockBonus = 3m;
+    private const decimal BaseLowHpBlock = 8m;
+    private const decimal UpgradeLowHpBlockBonus = 2m;
 
     public override bool GainsBlock => true;
 

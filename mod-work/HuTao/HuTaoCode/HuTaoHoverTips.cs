@@ -20,6 +20,9 @@ public static class HuTaoHoverTips
     /// <summary>血梅香（层数型 debuff）。</summary>
     public static HoverTip XueMei => Get("HU_TAO_KEYWORD_XUE_MEI", "images/powers/xue_mei_xiang.png");
 
+    /// <summary>斩杀（造成击杀伤害，无图标）。</summary>
+    public static HoverTip ZhanSha => Get("HU_TAO_KEYWORD_ZHAN_SHA");
+
     /// <summary>蝶引（特殊状态）。</summary>
     public static HoverTip DieYin => Get("HU_TAO_KEYWORD_DIE_YIN", "images/powers/die_yin.png");
 

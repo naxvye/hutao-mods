@@ -12,9 +12,10 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace HuTao.Cards;
 
 /// <summary>
-/// 蒸发增幅：本回合内，【蒸发】反应倍率增加 {Multiplier}（基础 +0.5）。
+/// 蒸发增幅（能力牌）：【蒸发】反应倍率增加 {Multiplier}（基础 +0.5），效果持续整场战斗。
 /// 不限方向（2026-11-25 用户确认）：水打火 2→2.5（升级 3）、火打水 1.5→2（升级 2.5）。
 /// 可叠加（2026-11-25 用户确认）：重复打出按自身提升量累加（+0.5→+1→+1.5→…）。
+/// 2026-12-16 调整：技能→能力牌，不再限制本回合内。
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class ZhengFaZengFu : ModCardTemplate
@@ -23,7 +24,7 @@ public sealed class ZhengFaZengFu : ModCardTemplate
     private const decimal BaseBonus = 0.5m;
     private const decimal UpgradeBonusBy = 0.5m;
 
-    public ZhengFaZengFu() : base(BaseEnergyCost, CardType.Skill, CardRarity.Rare, TargetType.Self, true)
+    public ZhengFaZengFu() : base(BaseEnergyCost, CardType.Power, CardRarity.Rare, TargetType.Self, true)
     {
     }
 

@@ -12,9 +12,10 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace HuTao.Cards;
 
 /// <summary>
-/// 融化增幅：本回合内，【融化】反应倍率增加 {Multiplier}（基础 +1）。
+/// 融化增幅（能力牌）：【融化】反应倍率增加 {Multiplier}（基础 +1），效果持续整场战斗。
 /// 不限方向（2026-11-25 用户确认）：火打冰 2→3（升级 3.5）、冰打火 1.5→2.5（升级 3）。
 /// 可叠加（2026-11-25 用户确认）：重复打出按自身提升量累加（+1→+2→+3→…）。
+/// 2026-12-16 调整：技能→能力牌，不再限制本回合内。
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class RongHuaZengFu : ModCardTemplate
@@ -23,7 +24,7 @@ public sealed class RongHuaZengFu : ModCardTemplate
     private const decimal BaseBonus = 1m;
     private const decimal UpgradeBonusBy = 0.5m;
 
-    public RongHuaZengFu() : base(BaseEnergyCost, CardType.Skill, CardRarity.Rare, TargetType.Self, true)
+    public RongHuaZengFu() : base(BaseEnergyCost, CardType.Power, CardRarity.Rare, TargetType.Self, true)
     {
     }
 

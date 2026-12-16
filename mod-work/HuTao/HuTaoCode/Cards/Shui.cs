@@ -17,12 +17,12 @@ namespace HuTao.Cards;
 /// <summary>
 /// 水！：对所有敌人施加 2 层【水元素】。获得雨帘剑 {Duration} 回合
 /// （每回合首次攻击后，对被攻击的敌人施加 2 层【水元素】）。
-/// 升级：雨帘剑持续时间 3→4 回合。
+/// 升级：雨帘剑持续时间 3→4 回合。（2026-12-13 费用 2→1）
 /// </summary>
 [RegisterCard(typeof(HuTaoCardPool))]
 public sealed class Shui : ModCardTemplate
 {
-    private const int BaseEnergyCost = 2;
+    private const int BaseEnergyCost = 1;
     private const int ElementStacks = 2;
     private const decimal BaseDuration = 3m;
     private const decimal UpgradeDurationBonus = 1m;
