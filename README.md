@@ -41,4 +41,4 @@ mod 使用 Godot 4.x（.NET / C#）与 Harmony 补丁开发，设计文档见 `m
 
 - 本项目为粉丝制作的非营利模组，与 MiHoYo/HoYoverse 及 Mega Crit 无关
 - 「胡桃」及《原神》相关元素版权归 miHoYo/HoYoverse 所有
-- 本仓库不包含任何游戏反编译源码；游戏美术相关素材仅用于模组开发
+- 本仓库游戏美术相关素材仅用于模组开发
