@@ -19,3 +19,9 @@ mod-work/Slay the Spire 2/banks/
 mod-work/Slay the Spire 2/fonts/
 mod-work/Slay the Spire 2/animations/
 mod-work/Slay the Spire 2/addons/fmod/
+
+# 不公开的内容（反编译源码、dll、备份），仅保留在本地
+mod-work/Slay the Spire 2/
+mod-work/dll/
+mod-work/backup/
+.vscode/
